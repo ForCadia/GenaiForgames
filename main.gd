@@ -452,6 +452,8 @@ func _fire() -> void:
 	var third_shot := endless_mode and endless_fire_count % 3 == 0
 	var extra := int(_meta_effect("multishot"))
 	if third_shot: extra += int(_meta_effect("third_fan"))
+	# Every emitted round costs one magazine round, including talent extras.
+	var rounds_to_fire: int = mini(int(ammo[weapon_index]),1+maxi(0,extra))
 	var penetration: int = int(_weapon().penetration)
 	var color: Color = _weapon().color
 	if third_shot and _meta_effect("third_ap") > 0:
@@ -459,7 +461,7 @@ func _fire() -> void:
 		color = CYAN
 	# Keep the aimed center round; extra rounds form symmetric pairs.
 	_emit_player_round(origin,direction,penetration,color)
-	for index in range(extra):
+	for index in range(rounds_to_fire-1):
 		# One extra round per rank; alternate above/below, retain aimed center.
 		var spread := 28.0*(1.0-exp(-float(int(index/2)+1)/5.0))
 		var angle := deg_to_rad(spread)*(-1.0 if index % 2 == 0 else 1.0)
@@ -467,7 +469,7 @@ func _fire() -> void:
 	if third_shot and _meta_effect("third_energy") > 0:
 		guard_energy = minf(guard_capacity(),guard_energy+_meta_effect("third_energy"))
 		_emit(_player_center(),CYAN,6,90)
-	ammo[weapon_index] -= 1
+	ammo[weapon_index] -= rounds_to_fire
 	_refresh_player_ui()
 	shot_left = float(lab_panel.values.rifle_cadence if weapon_index == 0 else lab_panel.values.piercer_cadence) * (1.0 + _meta_effect("cadence"))
 	_emit(origin, _weapon().color, 5, 145)
