@@ -1,0 +1,53 @@
+{
+  "recording": "1 November 2026 real simulation, existing AI controls",
+  "screenshots": [
+    {
+      "file": "screenshot-01-shield-under-fire.png",
+      "source_seconds": 14
+    },
+    {
+      "file": "screenshot-02-rifle-fire.png",
+      "source_seconds": 48
+    },
+    {
+      "file": "screenshot-03-jump-and-shoot.png",
+      "source_seconds": 8
+    },
+    {
+      "file": "screenshot-04-heavy-fireline.png",
+      "source_seconds": 65
+    }
+  ],
+  "trailer": [
+    {
+      "beat": "hook",
+      "source_start": 12,
+      "duration": 3
+    },
+    {
+      "beat": "verb",
+      "source_start": 3,
+      "duration": 7
+    },
+    {
+      "beat": "twist",
+      "source_start": 43,
+      "duration": 8
+    },
+    {
+      "beat": "escalation",
+      "source_start": 49,
+      "duration": 9
+    },
+    {
+      "beat": "peak",
+      "source_start": 9,
+      "duration": 9
+    },
+    {
+      "beat": "end-card",
+      "duration": 6
+    }
+  ],
+  "audio": "silent; no unverified music rights claimed"
+}
