@@ -13,7 +13,7 @@ var title_empty := StyleBoxEmpty.new()
 var title_style_active := false
 var game: Node
 var start_button: Button
-var developer_button: Button
+var developer_tools: BoxContainer
 var boss_test_button: Button
 var boss_select: VBoxContainer
 var menu: VBoxContainer
@@ -115,20 +115,19 @@ func _ready() -> void:
 	F.button(secondary, S.CONTROLS, func(): show_controls(true), true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not OS.has_feature("web"): F.button(secondary, S.QUIT, func(): get_tree().quit(), true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tests := F.box(root, true)
+	developer_tools = tests
 	tests.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	tests.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	tests.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	tests.offset_right = -12
 	tests.offset_bottom = -12
 	var development_entry := F.button(tests,"开发模式",func(): game.enter_development_session(),true)
-	developer_button = F.button(tests, S.DEVELOPER, func(): game.start_game("checkpoint", 0, true), true)
 	boss_test_button = F.button(tests, S.BOSS_TEST, func(): show_bosses(true), true)
-	developer_button.text = "LAB / 调参"
 	boss_test_button.text = "DEV / BOSS"
-	for button in [development_entry,developer_button,boss_test_button]:
+	for button in [development_entry,boss_test_button]:
 		button.theme_type_variation = "MenuCompact"
 		button.custom_minimum_size = Vector2(112,32)
-	developer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	development_entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	boss_test_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	F.label(menu, "v0.1", "MutedLabel").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls = F.box(panel)
@@ -203,7 +202,7 @@ func show_controls(value: bool) -> void:
 	if is_instance_valid(boss_select): boss_select.hide()
 	panel.add_theme_stylebox_override("panel",preload("res://ui/menu_style.gd").frame(Color("0b121cf5"),Color("44586f"),20))
 	if is_instance_valid(build_view): build_view.hide()
-	if is_instance_valid(developer_button): developer_button.get_parent().show()
+	if is_instance_valid(developer_tools): developer_tools.show()
 	if is_instance_valid(level_select): level_select.hide()
 	if is_instance_valid(settings_view): settings_view.hide()
 	menu.visible = not value
@@ -268,7 +267,7 @@ func show_build(value: bool) -> void:
 	if is_instance_valid(boss_select): boss_select.hide()
 	if not value:
 		show_levels(true)
-		developer_button.get_parent().show()
+		developer_tools.show()
 		level_select.build_button.grab_focus()
 		return
 	panel.add_theme_stylebox_override("panel",preload("res://ui/menu_style.gd").frame(Color("0b121cf5"),Color("44586f"),12 if value else 20))
@@ -278,7 +277,7 @@ func show_build(value: bool) -> void:
 	settings_view.hide()
 	level_select.hide()
 	build_view.visible = value
-	developer_button.get_parent().visible = not value
+	developer_tools.visible = not value
 	if value:
 		build_view.refresh()
 		build_view.graph.buttons[build_view.selected].grab_focus()
@@ -338,7 +337,7 @@ func show_bosses(value: bool) -> void:
 	build_view.hide()
 	menu.visible = not value
 	boss_select.visible = value
-	developer_button.get_parent().visible = not value
+	developer_tools.visible = not value
 	_position_menu()
 	if value: (boss_select.get_child(1) as Button).grab_focus()
 	else: boss_test_button.grab_focus()

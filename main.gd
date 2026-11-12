@@ -187,6 +187,8 @@ func _ready() -> void:
 	lab_panel.game = self
 	lab_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(lab_panel)
+	# Lab B is retired; retain only the parameter defaults used by combat.
+	lab_panel.set_process_input(false)
 	boss_intro = BOSS_INTRO.new()
 	add_child(boss_intro)
 	mecha_actor = MECHA_SCENE.instantiate()
@@ -1348,6 +1350,7 @@ func _gate_gameplay_input() -> void:
 
 func start_game(mode := "checkpoint", parameter_index := 0, development := false, boss_only := false, level_index := 0, infinite := false, test_boss := "eyeball") -> void:
 	if state != "start": return
+	if development: return # Removed Lab B experiment mode; normal development profiles remain.
 	if development or boss_only: _use_development_profile()
 	elif not mission_unlocked(3 if infinite else clampi(level_index,0,2)): return
 	boss_test_mode = boss_only
