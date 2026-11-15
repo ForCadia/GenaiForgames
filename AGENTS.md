@@ -1,5 +1,7 @@
 # Project instructions
 
+English-default release2026-11-15: user requests a new itch.io version starting in English. Settings DEFAULTS.language is now en; Chinese remains selectable and explicit saved language choices remain honored. Restore defaults returns English. Latest Web export includes per-round magazine consumption and the retired Lab B entry. User authorizes this export for manual itch.io upload; no game runtime tests or automatic Duke/itch.io publication requested.
+
 Lab B retirement2026-11-12: user removes the Lab B mode. Title no longer has LAB/tuning entry; retains normal Development profile and Boss test. Legacy start_game development=true calls are rejected and lab_panel input processing is disabled, so F1/F2/F3/T cannot activate experiments. Internal parameter defaults remain because normal combat uses them. Historical telemetry and assignment evidence are preserved unchanged. File changes only; no game/tests/export/deployment for this revision.
 
 Latest Endless ammo balance2026-11-01: each actual emitted player round consumes one magazine round, including split/multishot and every-third-shot extras. Volley count is capped by current ammo; partial final volleys retain the aimed center round and only emit affordable extras. Magazine capacity, piercing, cadence and per-trigger special-effect timing are unchanged. User explicitly requests file edits only, no tests, exports or deployment for this change.

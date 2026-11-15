@@ -5,7 +5,7 @@ const DEFAULTS := {
 	"master": 80.0, "music": 100.0, "sfx": 90.0, "muted": false,
 	"fullscreen": false, "vsync": true, "tutorials": true,
 	"reduced_flash": false, "death_camera": true, "cosmetic_vfx": true,
-	"language": "zh_CN",
+	"language": "en",
 }
 const SAVE_PATH := "user://settings.cfg"
 var options := DEFAULTS.duplicate()
