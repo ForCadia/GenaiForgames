@@ -49,5 +49,46 @@
       "duration": 6
     }
   ],
-  "audio": "silent; no unverified music rights claimed"
+  "audio": "silent; no unverified music rights claimed",
+  "additional_captures_2026_11_15": [
+    {
+      "file": "screenshot-boss-01-sentinel.png",
+      "capture": "actual current source; direct encounter / reward presentation",
+      "resolution": [
+        960,
+        720
+      ]
+    },
+    {
+      "file": "screenshot-boss-02-iron-bastion.png",
+      "capture": "actual current source; direct encounter / reward presentation",
+      "resolution": [
+        960,
+        720
+      ]
+    },
+    {
+      "file": "screenshot-boss-03-gunblade-camera.png",
+      "capture": "actual current source; direct encounter / reward presentation",
+      "resolution": [
+        960,
+        720
+      ]
+    },
+    {
+      "file": "screenshot-endless-roguelite.png",
+      "capture": "actual current source; direct encounter / reward presentation",
+      "resolution": [
+        960,
+        720
+      ]
+    }
+  ],
+  "recommended_store_gallery": [
+    "media/store-selected/01-core-fire.png",
+    "media/store-selected/02-sentinel.png",
+    "media/store-selected/03-iron-bastion.png",
+    "media/store-selected/04-gunblade-camera.png",
+    "media/store-selected/05-endless-talents.png"
+  ]
 }
