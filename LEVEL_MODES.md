@@ -1,15 +1,19 @@
-# Three missions and endless mode — 2026-10-31
+# Four missions and Endless mode
 
-The main menu's START GAME button opens SELECT MISSION. All three missions and ENDLESS MODE are available immediately. Back/Esc returns to the title. Opening the selector does not start a run; selecting a mission starts it with the existing held-input gate.
+Choose a profile on the title screen to open SELECT MISSION. Development opens all four missions and Endless. Guest and named profiles start at Level 01 and unlock the next mission after each clear. A Level 03 clear unlocks Level 04 and all three Endless difficulties together. Back/Esc returns to the title.
 
 | Mode | Content |
 |---|---|
 | Level 01 — Frontline | Existing four stages and Boss, with original event data retained |
 | Level 02 — Signal Breach | Four new timelines: Signal Jam, Low Clearance, Crossfire, Relay Breach; laser walls and staggered turret pressure; cooler background tint |
 | Level 03 — Iron Citadel | Four new timelines: Armored Column, Laser Corridor, Siege Platform, Final Approach; heavy turret and mixed-hazard encounters; warmer background tint |
-| Endless | Survive repeating authored patterns; a Boss every fifth wave; normal-wave event spacing gradually reaches a 30% reduction cap; no final victory state |
+| Level 04 — Boss Rush | Four authored stages in the Level 02/03 format, each followed by one Boss: the RAZORWING gunship first, then Eye, IRON BASTION and Gunblade. Adds chargers and mortar troopers. See LEVEL_FOUR.md. |
+| Level 05 — Toxic Refinery | Four stages with armored walkers (piercer, crouch under their bursts) and bombers (marked bombs), upper rails, green toxic backdrop; ends with the DEATHSTALKER scorpion. Unlocked by clearing Level 04. See AGENTS.md. |
+| Endless | Survive randomized waves with a Boss every fifth wave. |
 
-New missions reuse the existing environment, music, enemies, Boss and attacks. They are new encounter arrangements, not new map artwork or Boss assets. Movement, firearms, grenade behavior and Boss health remain the existing authored defaults. Each regular stage and Boss encounter supplies a grenade opportunity. HUD identifies the mission or wave and retains the four-stage-plus-Boss progress blocks.
+Each mission has its own three-layer parallax background: Level 01 the original night scene, Level 02 `signal`, Level 03 `ashfall`, Level 04 `stormfront`. Endless moves through all four, changing after every Boss.
+
+Levels 01–03 each have four regular stages and a final Boss. Level 04 alternates regular encounters and Boss fights. Its best score is stored under `level_4_best_score`.
 
 Ordinary mission deaths retry the selected mission's checkpoint and restore checkpoint resources. A campaign reset restarts that selected mission. Victory offers NEXT MISSION where available, REDEPLOY for the same mission, or Return to Title. Selecting another mission or starting a new run clears score/time/inventory for that run.
 
