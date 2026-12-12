@@ -15,3 +15,16 @@ The retained export prepared for itch.io is the already exported language-switch
 +
 +The four files are screenshot-boss-01-sentinel.png, screenshot-boss-02-iron-bastion.png, screenshot-boss-03-gunblade-camera.png and screenshot-endless-roguelite.png. media/store-selected contains these four plus a core-fire screenshot, exactly five images for the itch.io gallery. Current source includes the later ammo and Lab B retirement revisions; the previously retained Web ZIP has not yet been updated for them.
 +
+
+## 2026-11-15 final video revision
+
+The current 60-second trailer and replacement 20-second clip use the author-recorded EverFront 2026-11-15 11-41-31.mp4 from Videos/Captures. Both are native 1920?1440 crops from its 2480?1440 capture; only side bars are removed. Standard sRGB preserves source colors.
+
+The main trailer begins with three seconds of Gunblade gameplay, retains the welcome/PLAY GAME spotlight, shows one real upgrade choice and then Gunblade only. The short clip has no menu/opening/end card: source 00:25?00:31 combat, 00:42.5?00:45.5 talent selection and 06:18?06:28 Gunblade combat, with half-second editorial scan transitions.
+
+Audio is an edited continuous Chase Mode (existing Suno BGM) bed plus existing game effects and procedural electronic typing. It is not presented as the raw capture mix. The long dialogue background was newly made with built-in imagegen, documented in media/dialogue_terminal_wide_generated.source.md; character portraits and all gameplay remain real game assets/capture. No synthetic gameplay or player testimonial was created.
+
+
+### Latest author correction ? menu-first opening and complete retraction
+
+The latest 60-second main starts with the title/welcome/PLAY GAME spotlight, superseding the earlier three-second combat hook by explicit author request. Gameplay runs from source 00:17.9 to 00:47. The upgrade monitors finish retracting around source 00:45.3; the main leaves a further approximately1.7 seconds before transitioning. The 20-second clip's upgrade passage now covers source 00:42.5?00:46.5 and also waits for complete retraction; its first combat passage is 00:25?00:30. Both files are overwritten at their existing delivery paths.

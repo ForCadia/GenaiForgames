@@ -1,13 +1,13 @@
 # The track keeps moving. The decisions got clearer.
 
-EverFront started as a prototype about continuing after a one-hit death. The run already existed: jump, shoot, die, retry. The next job was to make the threats and the next decision readable while the world kept moving.
+EverFront began as a prototype about continuing after a one-hit death. The run already existed: jump, shoot, die, retry. I kept the advancing track and rebuilt its presentation around readable threats: grouped weapon slots, visible shield energy and a five-step campaign indicator.
 
-I replaced the older text-heavy presentation with grouped weapon slots, a visible shield meter and a clearer five-step campaign indicator. Character artwork gained aligned animation frames and a procedural red cape. Enemies now include different armor requirements, flying threats and three campaign Boss encounters; Endless adds between-wave talent choices.
+Player animation frames needed matching anchors, weapons needed visible aiming, and the red cape needed shoulder and layer constraints. The project now has three campaign Boss encounters and Endless upgrade choices. The comparison below uses retained October prototype footage and a November real-game capture; it shows actual progress rather than generated gameplay.
 
-The before/after image below uses a retained October Lab B recording and a November real-game capture. It shows the actual change in presentation, not generated gameplay. The later Chinese/English menu setting is implemented but is not pictured in this comparison.
+![Prototype and current presentation](media/devlog-before-after.png)
 
-[Attach media/devlog-before-after.png here.]
+The current source also charges one magazine round for each emitted multishot bullet, so split shots spend ammunition instead of multiplying free damage. The marketing edit was rebuilt from the author's new recording: continuous combat, one completed upgrade choice and Gunblade, with clearer bottom dialogue. The 20-second version opens directly on gameplay.
 
-The next balance issue came from Endless multishot: extra bullets multiplied the benefit of piercing. A later source change charges one magazine round per emitted bullet, including extra rounds; that balance change is not claimed to be in the retained published build until a new export is uploaded. AI helped implement and organize the work; it did not make an attractive sprite sheet automatically line up with a weapon socket or a hitbox.
+Play: https://williamzhuz.itch.io/everfront
 
-Play: [PENDING: itch.io project URL]. Current browser build: https://people.duke.edu/~wz204/godotgame/ .
+20-second gameplay: https://youtu.be/5y9eHOskn8M
