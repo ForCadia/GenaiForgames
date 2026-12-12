@@ -1,0 +1,859 @@
+{
+ "frames": [
+  {
+   "filename": "machine-volt-burst 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 1.png",
+   "frame": {
+    "x": 158,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 2.png",
+   "frame": {
+    "x": 316,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 3.png",
+   "frame": {
+    "x": 474,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 4.png",
+   "frame": {
+    "x": 632,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 5.png",
+   "frame": {
+    "x": 790,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 6.png",
+   "frame": {
+    "x": 0,
+    "y": 155,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 7.png",
+   "frame": {
+    "x": 158,
+    "y": 155,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 8.png",
+   "frame": {
+    "x": 316,
+    "y": 155,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 9.png",
+   "frame": {
+    "x": 474,
+    "y": 155,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 10.png",
+   "frame": {
+    "x": 632,
+    "y": 155,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 11.png",
+   "frame": {
+    "x": 790,
+    "y": 155,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 12.png",
+   "frame": {
+    "x": 0,
+    "y": 310,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 13.png",
+   "frame": {
+    "x": 158,
+    "y": 310,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 14.png",
+   "frame": {
+    "x": 316,
+    "y": 310,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 15.png",
+   "frame": {
+    "x": 474,
+    "y": 310,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 16.png",
+   "frame": {
+    "x": 632,
+    "y": 310,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 17.png",
+   "frame": {
+    "x": 790,
+    "y": 310,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 18.png",
+   "frame": {
+    "x": 0,
+    "y": 465,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 19.png",
+   "frame": {
+    "x": 158,
+    "y": 465,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 20.png",
+   "frame": {
+    "x": 316,
+    "y": 465,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 21.png",
+   "frame": {
+    "x": 474,
+    "y": 465,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 22.png",
+   "frame": {
+    "x": 632,
+    "y": 465,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 23.png",
+   "frame": {
+    "x": 790,
+    "y": 465,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 24.png",
+   "frame": {
+    "x": 0,
+    "y": 620,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 25.png",
+   "frame": {
+    "x": 158,
+    "y": 620,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 26.png",
+   "frame": {
+    "x": 316,
+    "y": 620,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 27.png",
+   "frame": {
+    "x": 474,
+    "y": 620,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 28.png",
+   "frame": {
+    "x": 632,
+    "y": 620,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 29.png",
+   "frame": {
+    "x": 790,
+    "y": 620,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 30.png",
+   "frame": {
+    "x": 0,
+    "y": 775,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  },
+  {
+   "filename": "machine-volt-burst 31.png",
+   "frame": {
+    "x": 158,
+    "y": 775,
+    "w": 158,
+    "h": 155
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 155
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 155
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.45806451612903226
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "machine-volt-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 948,
+   "h": 930
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 74,
+   "y": 71
+  },
+  "frameTags": [
+   {
+    "name": "machine-volt-burst",
+    "from": 0,
+    "to": 31,
+    "direction": "forward"
+   }
+  ]
+ }
+}
