@@ -30,6 +30,7 @@ const TUTORIAL_KEYS := [["SPACE", "W"], ["S", "CTRL"], ["1", "2", "Q"], ["2", "R
 const CONTROLS_ROWS := [
 	["A / D", "--", "HOLD TO MOVE / RELEASE TO RETURN"],
 	["SPACE / W", "A / CROSS", "JUMP"], ["S / CTRL", "LEFT STICK DOWN", "CROUCH / SLIDE"],
+	["S S", "DOWN DOWN", "DROP FROM UPPER RAIL"],
 	["MOUSE", "RIGHT STICK", "AIM"], ["LMB", "RT / R2", "FIRE"], ["RMB", "LT / L2", "GUARD"],
 	["1 / 2 / 3", "--", "WEAPON SLOTS"], ["Q / WHEEL", "Y / TRIANGLE", "CYCLE WEAPON"],
 	["R", "X / SQUARE", "RELOAD"], ["F", "RB / R1", "SCREEN-CLEAR GRENADE"], ["ESC", "--", "PAUSE / BACK"],

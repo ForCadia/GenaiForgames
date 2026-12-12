@@ -28,7 +28,9 @@ func begin(game: Node2D) -> void:
 	elapsed = 0.0
 	active = true
 	visible = true
-	title = "IRON BASTION" if game.is_iron_boss() else ("GUNBLADE" if game.is_mecha_boss() else "SENTINEL")
+	title = "IRON BASTION" if game.is_iron_boss() else ("GUNBLADE" if game.is_mecha_boss() else ("RAZORWING" if game.is_gunship_boss() else ("DEATHSTALKER" if game.is_scorpion_boss() else "SENTINEL")))
+	game.gunship_actor.visible = false
+	game.scorpion_actor.visible = false
 	game.mecha_actor.visible = false
 	game.iron_actor.visible = false
 	game.boss_actor.visible = false
@@ -55,7 +57,7 @@ func advance_intro(delta: float, game: Node2D) -> bool:
 	if elapsed >= ENTRANCE_END and before < ENTRANCE_END:
 		var focus: Vector2 = game._mechanical_actor().core_position() if game.is_mechanical_boss() else game.boss_actor.position
 		if game.is_iron_boss(): focus = game.iron_actor.intro_focus_position()
-		var zoom: float = 1.05 if game.is_iron_boss() else 1.5
+		var zoom: float = 1.05 if game.is_iron_boss() else (1.25 if game.is_gunship_boss() or game.is_scorpion_boss() else 1.5)
 		camera_target = Transform2D(Vector2(zoom,0),Vector2(0,zoom),GD.VIEW_SIZE*Vector2(0.58,0.46)-focus*zoom)
 	if bool(game.settings.options.death_camera):
 		if elapsed >= ENTRANCE_END and elapsed < FOCUS_END:

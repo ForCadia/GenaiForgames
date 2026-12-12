@@ -1,61 +1,74 @@
 extends VBoxContainer
+# Mission select: one picture card per mission, cut from that mission's own sky.
+# Text is kept to names and numbers; the pictures say the rest.
 const F := preload("res://ui/ui_factory.gd")
 const STYLE := preload("res://ui/menu_style.gd")
 const CAMPAIGNS := preload("res://campaign_data.gd")
+const CARD := Vector2(190,112)
+const THUMBS := [
+	preload("res://background.png"),
+	preload("res://assets/backgrounds/signal/far.png"),
+	preload("res://assets/backgrounds/ashfall/far.png"),
+	preload("res://assets/backgrounds/stormfront/far.png"),
+	preload("res://assets/backgrounds/toxic/far.png"),
+]
+const LOCKED_TINT := Color(0.35,0.38,0.44)
 var game: Node
 var back: Callable
 var build_button: Button
 var wallet_label: Label
-var upgrade_hint: Label
 var first_button: Button
 var mission_buttons: Array[Button] = []
-var mode_label: Label
 var difficulty_buttons: Dictionary = {}
-const DESCRIPTIONS := ["前线突围 · 四阶段 + Boss", "轻型火力 / 自爆空袭 / 激光封锁", "重甲阵地 / 空地协同 / 堡垒封锁", "每五波迎战 Boss · 死亡从首波重新开始"]
+var profile_label: Label
 
 func _ready() -> void:
 	custom_minimum_size.x = 600
-	add_theme_constant_override("separation",12)
-	F.label(self,"SELECT MISSION","LargeLabel")
-	mode_label = F.label(self,"THREE FRONTS / ONE ENDLESS CHALLENGE","AmberLabel")
-	build_button = STYLE.primary(F.button(self,"",func(): game.start_screen.show_build(true)))
-	build_button.custom_minimum_size.y = 80
-	var margin := MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	build_button.add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,16)
-	for side in ["top","bottom"]: margin.add_theme_constant_override("margin_"+side,12)
-	var row := F.box(margin,true)
-	row.add_theme_constant_override("separation",16)
-	var text := F.box(row)
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	F.label(text,"构筑升级 / BUILD TREE","LargeLabel").modulate = STYLE.AMBER
-	upgrade_hint = F.label(text,"强化护盾与武器，再出击","MutedLabel")
+	add_theme_constant_override("separation",10)
+	var header := F.box(self,true)
+	F.label(header,"MISSIONS","LargeLabel").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_label = F.label(header,"","MutedLabel")
+	profile_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation",15)
+	grid.add_theme_constant_override("v_separation",12)
+	add_child(grid)
+	for index in range(CAMPAIGNS.LEVELS.size()):
+		var button := _card(grid,index)
+		mission_buttons.append(button)
+		if index == 0: first_button = button
+	# The sixth cell holds the upgrade tree, so the grid stays a clean 3 x 2.
+	build_button = STYLE.primary(F.button(grid,"",func(): game.start_screen.show_build(true)))
+	build_button.custom_minimum_size = CARD
+	var build_box := F.box(build_button)
+	build_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	build_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var build_title := F.label(build_box,"UPGRADES","LargeLabel")
+	build_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	build_title.modulate = STYLE.AMBER
+	var wallet_row := F.box(build_box,true)
+	wallet_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	wallet_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var coin := TextureRect.new()
 	coin.texture = preload("res://assets/retro_shooter/coin_icon.tres")
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	coin.custom_minimum_size = Vector2(24,24)
-	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(coin)
-	wallet_label = F.label(row,"","AmberLabel")
-	wallet_label.add_theme_font_size_override("font_size",18)
-	wallet_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coin.custom_minimum_size = Vector2(20,20)
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wallet_row.add_child(coin)
+	wallet_label = F.label(wallet_row,"","AmberLabel")
 
-	for index in range(CAMPAIGNS.LEVELS.size()):
-		var data: Dictionary = CAMPAIGNS.LEVELS[index]
-		var button := mission_row(tr("%02d") % (index+1),str(data.name),DESCRIPTIONS[index],func(): game.start_level(index))
-		mission_buttons.append(button)
-		if index == 0: first_button = button
-	add_child(HSeparator.new())
-	F.label(self,"ENDLESS","SmallLabel")
-	var difficulty_row := F.box(self,true)
-	difficulty_row.add_theme_constant_override("separation",12)
-	for spec in [["easy","简单无尽"],["normal","普通无尽"],["hard","困难无尽"]]:
-		var id: String = spec[0]
-		var button := F.button(difficulty_row,spec[1],func(): game.start_endless(id))
-		button.custom_minimum_size = Vector2(192,76)
+	var endless := F.box(self,true)
+	endless.add_theme_constant_override("separation",12)
+	var endless_title := F.label(endless,"ENDLESS","SmallLabel")
+	endless_title.custom_minimum_size.x = 90
+	endless_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for id in ["easy","normal","hard"]:
+		var button := F.button(endless,id.to_upper(),func(): game.start_endless(id))
+		button.custom_minimum_size = Vector2(150,48)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		difficulty_buttons[id] = button
 
@@ -64,42 +77,55 @@ func _ready() -> void:
 	STYLE.primary(F.button(center,"BACK",back)).custom_minimum_size.x = 200
 	refresh()
 
-func mission_row(number: String, title: String, description: String, action: Callable) -> Button:
-	var button := F.button(self,"",action)
-	button.custom_minimum_size = Vector2(600,76)
-	var margin := MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,16)
-	for side in ["top","bottom"]: margin.add_theme_constant_override("margin_"+side,10)
-	var row := F.box(margin,true)
-	row.add_theme_constant_override("separation",20)
-	var index_label := F.label(row,number,"LargeLabel")
-	index_label.modulate = STYLE.AMBER
-	index_label.custom_minimum_size.x = 40
-	index_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var copy := F.box(row)
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	F.label(copy,title,"SmallLabel")
-	button.set_meta("description_label",F.label(copy,description,"MutedLabel"))
+# A picture of the mission's sky with its number and name over the bottom edge.
+func _card(parent: Node, index: int) -> Button:
+	var button := F.button(parent,"",func(): game.start_level(index))
+	button.custom_minimum_size = CARD
+	button.clip_contents = true
+	var picture := TextureRect.new()
+	picture.texture = THUMBS[index]
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in [SIDE_LEFT,SIDE_TOP]: picture.set_offset(side,3)
+	for side in [SIDE_RIGHT,SIDE_BOTTOM]: picture.set_offset(side,-3)
+	button.add_child(picture)
+	var strip := ColorRect.new()
+	strip.color = Color(0.02,0.03,0.05,0.78)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	strip.offset_top = -30
+	strip.offset_left = 3
+	strip.offset_right = -3
+	strip.offset_bottom = -3
+	button.add_child(strip)
+	var row := F.box(strip,true)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 8
+	row.add_theme_constant_override("separation",8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var number := F.label(row,"%02d" % (index+1),"AmberLabel")
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var title := F.label(row,str(CAMPAIGNS.LEVELS[index].name),"SmallLabel")
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	button.set_meta("picture",picture)
+	button.set_meta("title",title)
 	return button
 
 func refresh() -> void:
+	var endless_open: bool = game.endless_unlocked()
 	for id in difficulty_buttons:
 		var button: Button = difficulty_buttons[id]
-		button.disabled = not game.mission_unlocked(3)
-		button.modulate = Color(0.5,0.56,0.64) if button.disabled else Color.WHITE
-		button.tooltip_text = "通关第三关后解锁" if button.disabled else "点击直接开始对应难度"
+		button.disabled = not endless_open
+		button.modulate = LOCKED_TINT if button.disabled else Color.WHITE
 	wallet_label.text = tr("%d G") % game.progression.coins
-	var available := 0
-	for id in preload("res://build_data.gd").NODES:
-		if game.progression.can_buy(id): available += 1
-	upgrade_hint.text = tr("%d 项升级可购买 / 强化后再出击") % available if available > 0 else "花费金币，强化护盾与武器"
-	mode_label.text = "开发模式 / 全部关卡开放" if game.play_profile == "development" else ("游客 / 每次重新进入从零开始" if game.play_profile == "guest" else tr("存档：") + game.progression.profile_name.left(20))
+	profile_label.text = "DEV" if game.play_profile == "development" else ("GUEST" if game.play_profile == "guest" else game.progression.profile_name.left(16))
 	for index in range(mission_buttons.size()):
 		var button := mission_buttons[index]
 		button.disabled = not game.mission_unlocked(index)
-		button.modulate = Color(0.5,0.56,0.64) if button.disabled else Color.WHITE
-		var label: Label = button.get_meta("description_label")
-		label.text = (tr("未解锁 / 通关第 %d 关后开放") % index) if button.disabled else DESCRIPTIONS[index]
+		var picture: TextureRect = button.get_meta("picture")
+		picture.modulate = LOCKED_TINT if button.disabled else Color.WHITE
+		var title: Label = button.get_meta("title")
+		title.text = "LOCKED" if button.disabled else str(CAMPAIGNS.LEVELS[index].name)

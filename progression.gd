@@ -39,7 +39,7 @@ func load_profile() -> Error:
 			return save()
 		return error
 	coins = maxi(0,int(config.get_value("profile","coins",0)))
-	unlocked_stage = clampi(int(config.get_value("profile","unlocked_stage",0 if named_profile else 3)),0,3)
+	unlocked_stage = clampi(int(config.get_value("profile","unlocked_stage",0 if named_profile else 3)),0,4)
 	owned.clear()
 	for id in config.get_value("profile","owned",PackedStringArray()):
 		if DATA.NODES.has(str(id)): owned[str(id)] = true
@@ -56,18 +56,20 @@ func load_profile() -> Error:
 
 func unlock_after(level: int) -> bool:
 	var before := unlocked_stage
-	unlocked_stage = maxi(unlocked_stage,mini(3,level+1))
+	unlocked_stage = maxi(unlocked_stage,mini(4,level+1))
 	if save() != OK:
 		unlocked_stage = before
 		return false
 	return true
 
+var all_unlocked := false # Development profile: every node counts as owned
+
 func has_upgrade(id: String) -> bool:
-	return id == "core" or owned.has(id)
+	return id == "core" or all_unlocked or owned.has(id)
 
 func effect(key: String) -> float:
 	var total := 0.0
-	for id in owned: total += float(DATA.NODES[id].effects.get(key, 0.0))
+	for id in (DATA.NODES.keys() if all_unlocked else owned.keys()): total += float(DATA.NODES[id].effects.get(key, 0.0))
 	return total
 
 func can_buy(id: String) -> bool:

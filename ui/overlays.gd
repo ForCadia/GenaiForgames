@@ -161,7 +161,7 @@ func build_victory() -> void:
 		var result := record_result()
 		F.label(text,(tr("NEW BEST  ") if result.new_record else tr("PERSONAL BEST  "))+tr("%06d") % result.best,"AmberLabel")
 	var primary: Button
-	if ranked and game.selected_level < 2:
+	if ranked and game.selected_level < game.CAMPAIGNS.LEVELS.size()-1:
 		primary = STYLE.primary(F.button(content,"NEXT MISSION",func(): game.next_level()))
 	var actions := F.box(content,true)
 	actions.add_theme_constant_override("separation",12)

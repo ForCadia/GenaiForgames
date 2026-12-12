@@ -17,8 +17,26 @@ const SOUNDS := {
 	"boss_bomb_explode": preload("res://assets/sfx/boss_bomb_explode.wav"),
 	"boss_particle_charge": preload("res://assets/sfx/heavy_turret_charge.wav"),
 	"boss_particle_fire": preload("res://assets/sfx/heavy_turret_fire.wav"),
+	# CC0 OpenGameArt packs (100 CC0 SFX, 50 CC0 Sci-Fi SFX); see assets/sfx/cc0/SOURCES.md
+	"mortar_fire": preload("res://assets/sfx/cc0/mortar_fire.ogg"),
+	"mortar_impact": preload("res://assets/sfx/cc0/mortar_impact.ogg"),
+	"sniper_lock": preload("res://assets/sfx/cc0/sniper_lock.ogg"),
+	"sniper_fire": preload("res://assets/sfx/cc0/sniper_fire.ogg"),
+	"shield_clang": preload("res://assets/sfx/cc0/shield_clang.ogg"),
+	"crawler_pop": preload("res://assets/sfx/cc0/crawler_pop.ogg"),
+	"walker_fire": preload("res://assets/sfx/cc0/walker_fire.ogg"),
+	"machine_explode": preload("res://assets/sfx/cc0/machine_explode.ogg"),
+	"bomb_explode": preload("res://assets/sfx/cc0/bomb_explode.ogg"),
+	"gatling_fire": preload("res://assets/sfx/cc0/gatling_fire.ogg"),
+	"plasma_fire": preload("res://assets/sfx/cc0/plasma_fire.ogg"),
+	"acid_fire": preload("res://assets/sfx/cc0/acid_fire.ogg"),
+	"acid_splash": preload("res://assets/sfx/cc0/acid_splash.ogg"),
+	"rocket_fire": preload("res://assets/sfx/cc0/rocket_fire.ogg"),
 }
 
+const EXPLOSIONS := ["enemy_explode","boss_bomb_explode","mortar_impact","crawler_pop","machine_explode","bomb_explode","acid_splash"]
+const CUE_GAP_MS := 60
+var last_played: Dictionary = {}
 var coin_sound_left := 0.0
 var game: Node
 var voices := Node.new()
@@ -63,7 +81,11 @@ func play_cue(cue: String, duration := -1.0, source: Node = null) -> void:
 		stop_for(source)
 		return
 	if not SOUNDS.has(cue): return
-	if game.state != "playing" and not (game.state in ["victory", "intermission"] and cue == "enemy_explode"): return
+	# The same sound within 60 ms only stacks into noise (gatling, walker bursts).
+	var now := Time.get_ticks_msec()
+	if now-int(last_played.get(cue,-1000)) < CUE_GAP_MS and cue not in EXPLOSIONS: return
+	last_played[cue] = now
+	if game.state != "playing" and not (game.state in ["victory", "intermission"] and cue in EXPLOSIONS): return
 	# Keep completed actors' one-shot tails, but cancel interrupted charge cues.
 	if cue in ["heavy_turret_fire", "boss_bomb_explode", "boss_particle_fire"]: stop_for(source)
 	if voices.get_child_count() >= 24:
@@ -74,7 +96,7 @@ func play_cue(cue: String, duration := -1.0, source: Node = null) -> void:
 	var player := AudioStreamPlayer.new()
 	player.bus = "SFX"
 	player.stream = SOUNDS[cue]
-	player.set_meta("explosion", cue in ["enemy_explode", "boss_bomb_explode"])
+	player.set_meta("explosion", cue in EXPLOSIONS)
 	player.volume_db = MIX.gain(SOUNDS[cue].resource_path)
 	if duration > 0.0: player.pitch_scale = player.stream.get_length() / duration
 	if cue in ["heavy_turret_charge", "boss_bomb_countdown", "boss_particle_charge"] and is_instance_valid(source):

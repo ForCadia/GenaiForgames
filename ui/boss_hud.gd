@@ -67,6 +67,20 @@ func apply_mecha_state(hp: int, maximum: int) -> void:
 	armor.hide()
 	armor_bar.hide()
 
+func apply_scorpion_state(hp: int, maximum: int) -> void:
+	apply_state(hp,maximum,0,1,0,1)
+	title.text = "DEATHSTALKER"
+	armor.show()
+	armor_bar.hide()
+	armor.text = "SHELL: PIERCER ONLY // RED CORE: ANY WEAPON"
+
+func apply_gunship_state(hp: int, maximum: int) -> void:
+	apply_state(hp,maximum,0,1,0,1)
+	title.text = "RAZORWING"
+	armor.show()
+	armor_bar.hide()
+	armor.text = "HULL: PIERCER ONLY // BELLY CORE: ANY WEAPON"
+
 func apply_iron_state(hp: int, maximum: int, _cannon_hp: int, _launcher_hp: int, _plate_hp: int) -> void:
 	apply_state(hp,maximum,0,1,0,1)
 	title.text = "IRON BASTION"

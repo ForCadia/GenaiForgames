@@ -39,6 +39,8 @@ var attack_started := false
 var contact_cooldown := 0.0
 var current_scroll_speed := 0.0
 
+var hold_fire := false # set by the Level 01 tutorial coach
+
 func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	attack_timer.timeout.connect(_on_attack_timeout)
@@ -130,6 +132,10 @@ func laser_rect() -> Rect2:
 
 func _on_attack_timeout() -> void:
 	if state == TurretState.DEAD or state == TurretState.BREAKING:
+		return
+	# Level 01 coach: turrets hold fire until the tutorial is over.
+	if hold_fire:
+		attack_timer.start()
 		return
 	if global_position.x > 920.0:
 		return

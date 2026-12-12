@@ -157,6 +157,8 @@ func _ready() -> void:
 	preload("res://ui/menu_style.gd").primary(F.button(boss_select,"眼球 Boss",func(): game.start_game("checkpoint",0,false,true)))
 	preload("res://ui/menu_style.gd").primary(F.button(boss_select,"枪刀机甲 Boss",func(): game.start_game("checkpoint",0,false,true,0,false,"mecha")))
 	preload("res://ui/menu_style.gd").primary(F.button(boss_select,"IRON BASTION",func(): game.start_game("checkpoint",0,false,true,0,false,"iron")))
+	preload("res://ui/menu_style.gd").primary(F.button(boss_select,"RAZORWING",func(): game.start_game("checkpoint",0,false,true,0,false,"gunship")))
+	preload("res://ui/menu_style.gd").primary(F.button(boss_select,"DEATHSTALKER",func(): game.start_game("checkpoint",0,false,true,0,false,"scorpion")))
 	F.button(boss_select,"BACK",func(): show_bosses(false),true)
 	boss_select.hide()
 	visibility_changed.connect(func():

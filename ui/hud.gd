@@ -231,7 +231,8 @@ func _process(delta: float) -> void:
 func sync() -> void:
 	if not is_instance_valid(score_label): return
 	visible = game.state != "start"
-	hints_layer.visible = game.state == "playing" and not game.ui_paused and not game.boss_mode and bool(game.settings.options.tutorials)
+	# The old black hint bar is retired: Level 01 teaches through ui/tutorial_coach.gd.
+	hints_layer.visible = false
 	root.modulate.a = 0.35 if game.state in ["dead", "victory"] or game.ui_paused else 1.0
 	if target_score != game.score:
 		target_score = game.score

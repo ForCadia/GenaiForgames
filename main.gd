@@ -5,6 +5,68 @@ const MECHA_DATA := preload("res://mecha_boss_data.gd")
 const BALANCE := preload("res://combat_balance.gd")
 const AERIAL := preload("res://aerial_rifleman.gd")
 const KAMIKAZE := preload("res://kamikaze_drone.gd")
+const GROUND_TROOPER := preload("res://ground_trooper.gd")
+const MISSILE := preload("res://homing_missile.gd")
+const SNIPER_ROUND_SPEED := 1500.0
+# Hostile projectile art, nose pointing left: [texture, drawn size]. Each weapon
+# has its own, sized to the barrel that fires it.
+const PROJECTILES := {
+	"gatling": [preload("res://assets/projectiles/gatling_round.png"), Vector2(56,9)],
+	"mortar": [preload("res://assets/projectiles/mortar_shell.png"), Vector2(54,20)],
+	"bomb": [preload("res://assets/projectiles/air_bomb.png"), Vector2(60,31)],
+	"plasma": [preload("res://assets/projectiles/plasma_slug.png"), Vector2(60,18)],
+	"acid": [preload("res://assets/projectiles/acid_shell.png"), Vector2(60,26)],
+	"ap": [preload("res://assets/projectiles/ap_round.png"), Vector2(46,19)],
+}
+const SNIPER_GUARD_COST := 2.5 # blocking a sniper round costs this many normal blocks
+# Upper track: rail segments carried on support pylons above the main track.
+# One-way from below: an ordinary jump passes up through a rail and lands on its
+# deck. Double-tap crouch drops back to the main track. No round is stopped by a
+# rail. The pylons are a darker back layer.
+const PLATFORM_TEXTURE := preload("res://assets/track/upper_rail.png")
+const PLATFORM_RISE := 190.0 # deck height above the main track: rail body plus its pylons
+const PLATFORM_DECK_ROW := 6.0 # deck surface row inside the texture, under the handrail
+const PLATFORM_HEIGHT := 66.0 # deck surface to the underside of the rail body
+const SUPPORT_TEXTURE := preload("res://assets/track/rail_support.png")
+const SUPPORT_CENTERS := [66.0,198.0,330.0,462.0,594.0,726.0] # pylon positions along one rail picture
+const SUPPORT_TINT := Color(0.52,0.55,0.66) # darker than the rail: it reads as background
+const PLATFORM_INSET := 6.0 # transparent margin at each end of the picture
+const DOUBLE_TAP_TIME := 0.35 # second crouch tap within this drops from a rail
+const PLATFORM_DROP_TIME := 0.3 # decks ignore the feet this long after a drop
+const PLATFORM_RIDERS := ["light","heavy","sniper","mortar","rocket"] # kinds that stand still on a rail
+const GUNSHIP := preload("res://gunship_boss.gd")
+const SCORPION := preload("res://scorpion_boss.gd")
+const SHELL_GRAVITY := 450.0 # slow, readable arcs for every shell and bomb
+const SHELL_BLAST := 46.0
+const GUNSHIP_SUPPORT_CAP := 2
+# Per-mission parallax sets drawn behind the shared track. Art is 2x pixel art,
+# mirrored like the default layers so it tiles without a seam.
+const BACKDROP_SCALE := 2.0
+const BACKDROP_FADE := 0.8
+# Endless moves to the next set after every Boss (five waves); "" is the default sky.
+const ENDLESS_BACKDROPS := ["","signal","ashfall","stormfront","toxic"]
+const BACKDROPS := {
+	"signal": [
+		{"texture": preload("res://assets/backgrounds/signal/far.png"), "factor": 0.05, "y": -48.0, "z": -40},
+		{"texture": preload("res://assets/backgrounds/signal/mid.png"), "factor": 0.2, "y": 230.0, "z": -30},
+		{"texture": preload("res://assets/backgrounds/signal/near.png"), "factor": 0.5, "y": 138.0, "z": -20},
+	],
+	"ashfall": [
+		{"texture": preload("res://assets/backgrounds/ashfall/far.png"), "factor": 0.05, "y": -48.0, "z": -40},
+		{"texture": preload("res://assets/backgrounds/ashfall/mid.png"), "factor": 0.2, "y": 290.0, "z": -30},
+		{"texture": preload("res://assets/backgrounds/ashfall/near.png"), "factor": 0.5, "y": 166.0, "z": -20},
+	],
+	"toxic": [
+		{"texture": preload("res://assets/backgrounds/toxic/far.png"), "factor": 0.05, "y": -48.0, "z": -40},
+		{"texture": preload("res://assets/backgrounds/toxic/mid.png"), "factor": 0.2, "y": 78.0, "z": -30},
+		{"texture": preload("res://assets/backgrounds/toxic/near.png"), "factor": 0.5, "y": 128.0, "z": -20},
+	],
+	"stormfront": [
+		{"texture": preload("res://assets/backgrounds/stormfront/far.png"), "factor": 0.05, "y": -48.0, "z": -40},
+		{"texture": preload("res://assets/backgrounds/stormfront/mid.png"), "factor": 0.2, "y": 198.0, "z": -30},
+		{"texture": preload("res://assets/backgrounds/stormfront/near.png"), "factor": 0.5, "y": 192.0, "z": -20},
+	],
+}
 const GD := preload("res://game_data.gd")
 const CAMPAIGNS := preload("res://campaign_data.gd")
 const THREAT_BUDGET := preload("res://threat_budget.gd")
@@ -22,6 +84,8 @@ const RED := Color("ff5f6d")
 const DIM := Color("54718e")
 const COIN_TEXTURE := preload("res://assets/retro_shooter/coin_icon.tres")
 const RETRO := preload("res://retro_shooter_assets.gd")
+const EXPLOSION := preload("res://explosion_fx.gd")
+const REGEN_BOOST := 1.3
 const GRENADE_TEXTURE := preload("res://assets/items/grenade.png")
 const PLAYER_CAN_DIE := true
 const BOSS_IDLE_Y := 350.0
@@ -51,6 +115,19 @@ const BOSS_INTRO := preload("res://ui/boss_intro.gd")
 var boss_intro: BOSS_INTRO
 var mecha_actor: Node2D
 var iron_actor: Node2D
+var gunship_actor: Node2D
+var scorpion_actor: Node2D
+var shell_bursts: Array[Dictionary] = []
+var active_backdrop := ""
+var backdrop_layers: Array[Parallax2D] = []
+var backdrop_factors: Array[float] = []
+var backdrop_fading: Array[Parallax2D] = []
+var backdrop_tween: Tween
+var scene_filter: CanvasLayer
+var platforms: Array[Dictionary] = []
+var floor_y := GD.GROUND_Y # the surface under the player: main track or a rail deck
+var crouch_tap_left := 0.0
+var drop_left := 0.0
 var selected_level := 0
 var endless_mode := false
 var endless_difficulty := "normal"
@@ -157,6 +234,7 @@ var run_coins := 0
 var settlement: Dictionary = {}
 var auto_guard_left := 0.0
 var settings: Node
+var tutorial_coach: CanvasLayer # Level 01 pause-and-highlight coach
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -182,6 +260,11 @@ func _ready() -> void:
 	world_audio = preload("res://world_audio.gd").new()
 	world_audio.name = "WorldAudio"
 	world_audio.game = self
+	if not attract_mode:
+		tutorial_coach = preload("res://ui/tutorial_coach.gd").new()
+		tutorial_coach.name = "TutorialCoach"
+		tutorial_coach.game = self
+		add_child(tutorial_coach)
 	add_child(world_audio)
 	lab_panel = preload("res://lab_panel.gd").new()
 	lab_panel.game = self
@@ -203,6 +286,31 @@ func _ready() -> void:
 	iron_actor.sound_requested.connect(func(cue: String): world_audio.play_cue(cue,-1.0,iron_actor))
 	iron_actor.feedback.connect(_on_turret_feedback)
 	iron_actor.reinforcement_requested.connect(_on_iron_reinforcement)
+	# Colour grade over the world, matched to the mission background. It copies the
+	# whole screen every frame, which the single-threaded Web build cannot afford,
+	# so browsers play without it.
+	if not OS.has_feature("web"):
+		scene_filter = preload("res://ui/scene_filter.gd").new()
+		add_child(scene_filter)
+		scene_filter.set_source(background_layer.get_node("Image").texture)
+	gunship_actor = GUNSHIP.new()
+	gunship_actor.z_index = 12 # the aircraft flies over every ground and air actor
+	add_child(gunship_actor)
+	gunship_actor.damage_requested.connect(_boss_damage)
+	gunship_actor.projectile_requested.connect(_on_gunship_round)
+	gunship_actor.bomb_requested.connect(_on_shell_requested.bind("bomb"))
+	gunship_actor.reinforcement_requested.connect(_on_gunship_reinforcement)
+	gunship_actor.sound_requested.connect(func(cue: String): world_audio.play_cue(cue,-1.0,gunship_actor))
+	gunship_actor.feedback.connect(_on_turret_feedback)
+	scorpion_actor = SCORPION.new()
+	scorpion_actor.z_index = 4
+	add_child(scorpion_actor)
+	scorpion_actor.damage_requested.connect(_boss_damage)
+	scorpion_actor.projectile_requested.connect(func(origin: Vector2, direction: Vector2, speed: float, _color: Color): _on_styled_round(origin,direction,speed,"plasma"))
+	scorpion_actor.bomb_requested.connect(_on_shell_requested.bind("acid"))
+	scorpion_actor.reinforcement_requested.connect(_on_gunship_reinforcement)
+	scorpion_actor.sound_requested.connect(func(cue: String): world_audio.play_cue(cue,-1.0,scorpion_actor))
+	scorpion_actor.feedback.connect(_on_turret_feedback)
 	boss_actor.bomb_requested.connect(_on_boss_bomb_requested)
 	boss_actor.particle_requested.connect(_on_boss_particle_requested)
 	boss_actor.barrage_requested.connect(_on_boss_barrage_requested)
@@ -288,7 +396,13 @@ func _process(delta: float) -> void:
 		distance += _scroll()*delta
 		_update_parallax()
 		endless_intermission -= delta
-		if endless_intermission <= 0: _advance_endless()
+		if endless_intermission <= 0:
+			if endless_mode: _advance_endless()
+			else:
+				# Boss Rush: the next round's regular enemy follows a cleared Boss.
+				state = "playing"
+				_bank_remaining_coins()
+				_start_segment(segment + 1, true)
 		queue_redraw()
 		return
 	if state == "victory":
@@ -347,6 +461,15 @@ func _update_player(delta: float) -> void:
 	player_visual.position = player
 	var stick := Vector2.ZERO if attract_mode else Vector2(Input.get_joy_axis(0, 2), Input.get_joy_axis(0, 3))
 	if stick.length() > 0.28: aim = _player_center() + stick.normalized() * 420
+	# The first crouch tap is a normal crouch; a second one in time drops from a rail.
+	crouch_tap_left = maxf(0.0, crouch_tap_left - delta)
+	drop_left = maxf(0.0, drop_left - delta)
+	if _control_tapped("crouch"):
+		if crouch_tap_left > 0.0 and _grounded() and floor_y < GD.GROUND_Y:
+			drop_left = PLATFORM_DROP_TIME
+			floor_y = GD.GROUND_Y
+			crouch_tap_left = 0.0
+		else: crouch_tap_left = DOUBLE_TAP_TIME
 	var crouch_pressed := _control_held("crouch") and _grounded()
 	if crouch_pressed and not crouching:
 		slide_time_left = float(lab_panel.values.slide_time)
@@ -359,8 +482,9 @@ func _update_player(delta: float) -> void:
 		velocity_y = -float(lab_panel.values.jump_speed)
 		_emit(_player_center(), CYAN, 7, 115)
 	if not _grounded(): velocity_y += float(lab_panel.values.gravity) * delta
+	var previous_y: float = player.y
 	player.y += velocity_y * delta
-	if player.y >= GD.GROUND_Y: player.y = GD.GROUND_Y; velocity_y = 0
+	_resolve_floor(previous_y)
 	player_visual.position = player
 	player_visual.set_collision_pose(crouching)
 
@@ -402,7 +526,7 @@ func _update_player(delta: float) -> void:
 		else:
 			_auto_select_weapon()
 			if ammo[weapon_index] > 0: _fire()
-			elif not _upgrade("auto_weapon"): _notify("EMPTY // PRESS R / X", RED, 0.2)
+			elif not _assist(): _notify("EMPTY // PRESS R / X", RED, 0.2)
 	_auto_reload_empty()
 
 func _switch_weapon() -> void:
@@ -540,25 +664,32 @@ func _update_segment() -> void:
 	if not segment_transition_pending:
 		while next_event < data.events.size() and segment_time >= data.events[next_event].at * GD.SEGMENT_PACE:
 			var event: Dictionary = data.events[next_event]
+			# A laser gate hangs at rail height: gates and rails never share the screen.
+			if event.kind == "high_barrage" and not platforms.is_empty(): break
+			if event.kind == "platform" and not laser_gates.is_empty(): break
 			var cost: int = THREAT_BUDGET.event_cost(event)
 			if _uses_threat_budget() and cost > 0:
 				if segment_time < next_budget_spawn_at or _active_threat_points()+cost > maxi(_threat_limit(),cost):
 					break
 				# Reserve offscreen arrivals too; never burst a delayed queue at once.
-				next_budget_spawn_at = segment_time+(THREAT_BUDGET.endless_gap(endless_difficulty) if endless_mode else THREAT_BUDGET.SPAWN_GAP)
+				next_budget_spawn_at = segment_time+_threat_gap()
 			_spawn_event(event)
 			next_event += 1
 		if segment_time >= data.duration * GD.SEGMENT_PACE and (not _uses_threat_budget() or next_event >= data.events.size()):
 			segment_transition_pending = true
 	# Let the outgoing enemies, obstacles, pickups and hostile rounds leave
 	# the screen instead of making them vanish mid-frame at the time limit.
-	if segment_transition_pending and enemies.is_empty() and turrets.is_empty() and kamikaze_drones.is_empty() and aerial_riflemen.is_empty() and laser_gates.is_empty() and ground_spikes.is_empty() and obstacles.is_empty() and pickups.is_empty() and coin_drops.is_empty() and threats.is_empty():
+	if segment_transition_pending and enemies.is_empty() and turrets.is_empty() and kamikaze_drones.is_empty() and aerial_riflemen.is_empty() and laser_gates.is_empty() and ground_spikes.is_empty() and obstacles.is_empty() and pickups.is_empty() and coin_drops.is_empty() and threats.is_empty() and platforms.is_empty():
 		if endless_mode: _advance_endless()
 		elif segment == GD.CAMPAIGN_SEGMENT_COUNT - 1: _start_boss(true)
 		else: _start_segment(segment + 1, true)
 
 func _threat_limit() -> int:
-	return THREAT_BUDGET.endless_limit(endless_difficulty) if endless_mode else THREAT_BUDGET.LIMIT
+	# A stage may set its own cap and gap; everything else uses the shared values.
+	return THREAT_BUDGET.endless_limit(endless_difficulty) if endless_mode else int(current_segment().get("cap",THREAT_BUDGET.LIMIT))
+
+func _threat_gap() -> float:
+	return THREAT_BUDGET.endless_gap(endless_difficulty) if endless_mode else float(current_segment().get("gap",THREAT_BUDGET.SPAWN_GAP))
 
 func _uses_threat_budget() -> bool:
 	return not developer_mode and not boss_mode and (endless_mode or selected_level > 0)
@@ -567,7 +698,7 @@ func _active_threat_points() -> int:
 	var total := 0
 	for soldier in aerial_riflemen:
 		if is_instance_valid(soldier) and not soldier.is_queued_for_deletion() and soldier.state != "dead":
-			total += int(THREAT_BUDGET.COSTS.aerial)
+			total += int(THREAT_BUDGET.COSTS.get(_soldier_kind(soldier),THREAT_BUDGET.COSTS.aerial))
 	for turret in turrets:
 		if is_instance_valid(turret) and not turret.is_queued_for_deletion() and turret.state != TurretBase.TurretState.DEAD:
 			total += int(THREAT_BUDGET.COSTS.heavy if turret.turret_kind == TurretBase.TurretKind.HEAVY else THREAT_BUDGET.COSTS.light)
@@ -588,6 +719,7 @@ func _active_threat_points() -> int:
 func _spawn_event(event: Dictionary) -> void:
 	match event.kind:
 		"grenade": _spawn_grenade_pickup()
+		"platform": _spawn_platform(event)
 		"enemy": _spawn_enemy(event.type, event.get("y", 0), event.get("returns", false))
 		"low_obstacle": _spawn_ground_spikes()
 		"high_barrage": _spawn_laser_gate()
@@ -595,7 +727,7 @@ func _spawn_event(event: Dictionary) -> void:
 
 func _spawn_enemy(kind: String, _y: float, _returns: bool, spawn_origin: Vector2 = Vector2.INF) -> void:
 	if kind == "aerial":
-		if (developer_mode or (not endless_mode and selected_level != 2)) and not (boss_mode and is_iron_boss()): return
+		if (developer_mode or (not endless_mode and selected_level not in [2,CAMPAIGNS.BOSS_RUSH_LEVEL,CAMPAIGNS.TOXIC_LEVEL])) and not (boss_mode and is_iron_boss()): return
 		var soldier: Node2D = AERIAL.new()
 		turret_root.add_child(soldier)
 		soldier.position = Vector2(1040,280 if segment % 2 == 0 else 340)
@@ -610,6 +742,29 @@ func _spawn_enemy(kind: String, _y: float, _returns: bool, spawn_origin: Vector2
 		soldier.killed.connect(func(actor: Node2D): _award_enemy_kill("aerial",actor.global_position))
 		soldier.sound_requested.connect(func(cue: String): world_audio.play_cue(cue))
 		aerial_riflemen.append(soldier)
+		return
+	if GROUND_TROOPER.STATS.has(kind):
+		# Some kinds arrive as a spaced pack from one event.
+		var pack: int = 1 if spawn_origin.is_finite() else int(THREAT_BUDGET.PACK.get(kind,1))
+		for index in range(pack):
+			var trooper: Node2D = GROUND_TROOPER.new()
+			trooper.kind = kind
+			turret_root.add_child(trooper)
+			trooper.position = Vector2(1040+index*74,GD.GROUND_Y)
+			if spawn_origin.is_finite():
+				trooper.position = turret_root.to_local(spawn_origin)
+				trooper.set_meta("iron_support",true)
+			trooper.killed.connect(func(actor: Node2D): _award_enemy_kill(kind,actor.global_position+Vector2(0,-40)))
+			trooper.shell_requested.connect(_on_shell_requested.bind("mortar"))
+			trooper.shot_requested.connect(_on_sniper_shot)
+			trooper.missile_requested.connect(_on_missile_requested)
+			trooper.round_requested.connect(func(origin: Vector2, direction: Vector2, speed: float): _on_styled_round(origin,direction,speed,"ap"))
+			if bool(GROUND_TROOPER.STATS[kind].get("flying",false)) and not spawn_origin.is_finite():
+				trooper.position.y = 230.0+index*40.0
+				trooper.floor_y = trooper.position.y
+			trooper.feedback.connect(_on_turret_feedback)
+			trooper.sound_requested.connect(func(cue: String): world_audio.play_cue(cue))
+			aerial_riflemen.append(trooper)
 		return
 	if kind == "kamikaze":
 		var drone: Node2D = KAMIKAZE.new()
@@ -630,6 +785,72 @@ func _spawn_enemy(kind: String, _y: float, _returns: bool, spawn_origin: Vector2
 	if kind == "heavy":
 		_spawn_turret(HEAVY_TURRET_SCENE)
 		return
+
+func _soldier_kind(soldier: Node2D) -> String:
+	var value: Variant = soldier.get("kind")
+	return "aerial" if value == null else str(value)
+
+# Mortar shells and gunship bombs: ballistic, marked on the ground, burst on landing.
+func _on_shell_requested(origin: Vector2, velocity: Vector2, target_x: float, style: String) -> void:
+	threats.append({"pos":origin,"velocity":velocity,"unblockable":false,"radius":9.0,"glow":6.0,
+		"color":Color("ff9638"),"gravity":SHELL_GRAVITY,"blast":SHELL_BLAST,"target_x":target_x,"style":style})
+
+# Gatling rounds: thin tracers in an even stream along the barrel line.
+func _on_gunship_round(origin: Vector2, direction: Vector2, speed: float, color: Color) -> void:
+	threats.append({"pos":origin,"velocity":direction*speed,"unblockable":false,"radius":5.0,"glow":4.0,
+		"color":color,"style":"gatling"})
+
+# A level round drawn with its weapon's own projectile sprite.
+func _on_styled_round(origin: Vector2, direction: Vector2, speed: float, style: String) -> void:
+	threats.append({"pos":origin,"velocity":direction*speed,"unblockable":false,"radius":6.0,"glow":0.0,
+		"color":Color.WHITE,"style":style})
+
+# Draws a nose-left projectile sprite centred on its position, turned to its flight.
+func _draw_projectile(style: String, origin: Vector2, velocity: Vector2) -> void:
+	var spec: Array = PROJECTILES[style]
+	var size: Vector2 = spec[1]
+	draw_set_transform(origin,velocity.angle()-PI)
+	draw_texture_rect(spec[0],Rect2(-size*0.5,size),false)
+	draw_set_transform(Vector2.ZERO)
+
+# Sniper round: fast and drawn as a tracer. It can be blocked, but one block costs
+# several normal ones, so jumping or sliding out of the line is the cheaper answer.
+func _on_sniper_shot(origin: Vector2, direction: Vector2) -> void:
+	threats.append({"pos":origin,"velocity":direction*SNIPER_ROUND_SPEED,"unblockable":false,"radius":5.0,"glow":5.0,
+		"color":Color("ffe6c0"),"style":"tracer","guard_cost":SNIPER_GUARD_COST})
+
+# Rocket trooper missile: an actor in the trooper list, so it can be shot down.
+func _on_missile_requested(origin: Vector2, scroll: float = 0.0) -> void:
+	var missile: Node2D = MISSILE.new()
+	turret_root.add_child(missile)
+	missile.position = turret_root.to_local(origin)
+	missile.launch_scroll = scroll
+	missile.aim_at(_player_center())
+	missile.z_index = 6
+	missile.killed.connect(_on_missile_shot_down)
+	missile.sound_requested.connect(func(cue: String): world_audio.play_cue(cue))
+	aerial_riflemen.append(missile)
+
+func _on_missile_shot_down(actor: Node2D) -> void:
+	# A small score only: missiles are ammunition, not kills.
+	score += MISSILE.SCORE
+	floaters.append({"pos":actor.global_position,"text":"+%d" % MISSILE.SCORE,"color":YELLOW,"life":0.6})
+	_emit(actor.global_position,YELLOW,12,200)
+
+func _shell_burst(shell: Dictionary) -> void:
+	var center := Vector2(shell.pos.x,GD.GROUND_Y)
+	var style: String = str(shell.get("style","mortar"))
+	world_audio.play_cue({"bomb":"bomb_explode","acid":"acid_splash"}.get(style,"mortar_impact"))
+	shell_bursts.append({"pos":center,"radius":float(shell.blast),"life":EXPLOSION.duration(style),"age":0.0,"style":style})
+	if _circle_rect(center,float(shell.blast),_player_hitbox()): _receive(false,"EXPLOSIVE SHELL")
+
+func _on_gunship_reinforcement(kind: String, origin: Vector2) -> void:
+	if state != "playing" or not boss_mode or not (is_gunship_boss() or is_scorpion_boss()): return
+	var active := 0
+	for actor in aerial_riflemen:
+		if is_instance_valid(actor) and actor.state != "dead" and actor.get_meta("iron_support",false): active += 1
+	if active >= GUNSHIP_SUPPORT_CAP: return
+	_spawn_enemy(kind,0.0,false,origin)
 
 func _on_iron_reinforcement(kind: String, origin: Vector2) -> void:
 	if state != "playing" or not boss_mode or not is_iron_boss(): return
@@ -706,6 +927,9 @@ func _update_world(delta: float) -> void:
 	if state != "playing": return
 	var scroll := _scroll()
 	distance += scroll * delta
+	for index in range(platforms.size()-1,-1,-1):
+		platforms[index].x -= scroll * delta
+		if float(platforms[index].x)+float(platforms[index].w) < -60.0: platforms.remove_at(index)
 	for enemy in enemies:
 		enemy.touch_lock = maxf(0, enemy.touch_lock - delta)
 		enemy.pos.x -= (scroll + enemy.local_speed) * delta
@@ -954,6 +1178,7 @@ func _kill_enemy(enemy: Dictionary) -> void:
 
 func _award_enemy_kill(enemy_type: String, origin: Vector2) -> void:
 	var points: int = GD.SCORE.get(enemy_type,AERIAL.SCORE if enemy_type == "aerial" else KAMIKAZE.SCORE)
+	if GROUND_TROOPER.STATS.has(enemy_type): points = int(GROUND_TROOPER.STATS[enemy_type].score)
 	stats[enemy_type] = int(stats.get(enemy_type,0))+1
 	_register_kill(enemy_type, origin)
 	score += points
@@ -962,25 +1187,30 @@ func _award_enemy_kill(enemy_type: String, origin: Vector2) -> void:
 
 func _update_threats(delta: float) -> void:
 	for i in range(threats.size() - 1, -1, -1):
-		var bullet := threats[i]; bullet.pos += bullet.velocity * delta
+		var bullet := threats[i]
+		if bullet.has("gravity"): bullet.velocity.y += float(bullet.gravity) * delta
+		bullet.pos += bullet.velocity * delta
 		if guarding and guard_energy > 0 and not bullet.unblockable and _circle_rect(bullet.pos, bullet.radius, _guard_hitbox()):
-			_consume_guard_hit()
+			_consume_guard_hit(float(bullet.get("guard_cost",1.0)))
 			_emit(bullet.pos, CYAN, 14, 210)
 			_notify("PARRY", CYAN, 0.25)
 			threats.remove_at(i)
-		elif _circle_rect(bullet.pos, bullet.radius, _player_hitbox()): _receive(bullet.unblockable, "HOSTILE FIRE"); threats.remove_at(i)
+		elif _circle_rect(bullet.pos, bullet.radius, _player_hitbox()): _receive(bullet.unblockable, "HOSTILE FIRE", float(bullet.get("guard_cost",1.0))); threats.remove_at(i)
+		elif bullet.has("blast") and bullet.pos.y >= GD.GROUND_Y - 6.0:
+			threats.remove_at(i)
+			_shell_burst(bullet)
 		elif bullet.pos.x < -50 or bullet.pos.x > 1020: threats.remove_at(i)
 
-func _receive(unblockable: bool, cause: String) -> bool:
+func _receive(unblockable: bool, cause: String, cost_scale := 1.0) -> bool:
 	if state != "playing": return false
-	if not unblockable and not guarding and not _control_held("guard") and _upgrade("auto_guard") and guard_energy >= _guard_hit_cost() and guard_lock <= 0:
+	if not unblockable and not guarding and not _control_held("guard") and _assist() and guard_energy >= _guard_hit_cost() and guard_lock <= 0:
 		auto_guard_left = 0.22
 		guarding = true
 		guard_idle = 0
 		player_visual.set_motion(_grounded(), crouching, weapon_index, aim, true, true)
 		world_audio.set_shield_active(true)
 	if guarding and guard_energy > 0 and not unblockable:
-		_consume_guard_hit(); _emit(_player_center(), CYAN, 18, 190); _notify("PARRY", CYAN)
+		_consume_guard_hit(cost_scale); _emit(_player_center(), CYAN, 18, 190); _notify("PARRY", CYAN)
 		return true
 	_die(cause)
 	return false
@@ -1008,7 +1238,8 @@ func _die(cause: String) -> void:
 
 func _start_segment(index: int, preserve_motion := false) -> void:
 	checkpoint_grenades = grenade_count
-	music.play_track(false)
+	# Stages 1-3 play the original combat track, stage 4 the new one; Endless alternates per wave.
+	music.play_track(false,(endless_wave%2 == 0) if endless_mode else index >= 3)
 	segment = index; segment_time = 0; next_event = 0; segment_transition_pending = false; boss_mode = false
 	next_budget_spawn_at = 0.0
 	checkpoint_score = score; checkpoint_stats = stats.duplicate(true); checkpoint_ammo = ammo.duplicate()
@@ -1027,19 +1258,29 @@ func is_mecha_boss() -> bool:
 func is_iron_boss() -> bool:
 	return (boss_test_kind if boss_test_mode else active_boss_kind) == "iron"
 
+func is_gunship_boss() -> bool:
+	return (boss_test_kind if boss_test_mode else active_boss_kind) == "gunship"
+
+func is_scorpion_boss() -> bool:
+	return (boss_test_kind if boss_test_mode else active_boss_kind) == "scorpion"
+
 func is_mechanical_boss() -> bool:
-	return is_mecha_boss() or is_iron_boss()
+	return is_mecha_boss() or is_iron_boss() or is_gunship_boss() or is_scorpion_boss()
 
 func _mechanical_actor() -> Node2D:
+	if is_gunship_boss(): return gunship_actor
+	if is_scorpion_boss(): return scorpion_actor
 	return iron_actor if is_iron_boss() else mecha_actor
 
 func _start_boss(preserve_motion := false) -> void:
-	# Campaign bosses follow mission order; Endless rotates all three. LAB stays eye.
+	# Campaign bosses follow mission order; Endless rotates all five. LAB stays eye.
 	active_boss_kind = "eyeball"
 	if not boss_test_mode and not developer_mode:
 		if endless_mode:
-			var roster := ["eyeball","iron","mecha"]
+			var roster := ["eyeball","iron","mecha","gunship","scorpion"]
 			active_boss_kind = roster[maxi(0,int(endless_wave/5)-1)%roster.size()]
+		elif current_segment().has("boss_kind"): active_boss_kind = str(current_segment().boss_kind)
+		elif selected_level == CAMPAIGNS.TOXIC_LEVEL: active_boss_kind = "scorpion"
 		elif selected_level == 1: active_boss_kind = "iron"
 		elif selected_level == 2: active_boss_kind = "mecha"
 	checkpoint_grenades = grenade_count
@@ -1055,14 +1296,14 @@ func _start_boss(preserve_motion := false) -> void:
 	var growth: Dictionary = preload("res://endless_data.gd").boss_growth(endless_wave) if endless_mode and not boss_test_mode and not developer_mode else {"health_multiplier":1.0,"wait_multiplier":1.0}
 	var difficulty_wait: float = float(MECHA_DATA.ATTACK_WAIT_MULTIPLIER.get(endless_difficulty,1.0)) if endless_mode and not boss_test_mode else 1.0
 	if is_mechanical_boss():
-		var base_health: int = preload("res://iron_boss_data.gd").HEALTH if is_iron_boss() else MECHA_DATA.HEALTH
+		var base_health: int = preload("res://iron_boss_data.gd").HEALTH if is_iron_boss() else (GUNSHIP.HEALTH if is_gunship_boss() else (SCORPION.HEALTH if is_scorpion_boss() else MECHA_DATA.HEALTH))
 		var mecha_maximum: int = int(ceil(base_health*float(growth.health_multiplier)))
 		boss = {"armor":0,"hp":mecha_maximum,"maximum":mecha_maximum,"phase":1}
 		_mechanical_actor().position = Vector2(GD.VIEW_SIZE.x+180.0,GD.GROUND_Y)
 		_mechanical_actor().set_difficulty(endless_difficulty if endless_mode else "normal",float(growth.wait_multiplier))
 		_mechanical_actor().reset_for_battle(true)
 		boss_entering = false
-		banner = mode_caption()+(" // IRON BASTION" if is_iron_boss() else " // GUNBLADE MECHA"); banner_time = 2.2
+		banner = mode_caption()+(" // IRON BASTION" if is_iron_boss() else (" // RAZORWING" if is_gunship_boss() else (" // DEATHSTALKER" if is_scorpion_boss() else " // GUNBLADE MECHA"))); banner_time = 2.2
 		_begin_boss_intro()
 		return
 	var eye_maximum: int = int(ceil(GD.BOSS.health*float(growth.health_multiplier)))
@@ -1213,7 +1454,7 @@ func _boss_damage(hit_origin: Vector2 = Vector2.INF) -> void:
 	if boss.hp <= 0:
 		score += GD.SCORE.boss
 		_register_kill("boss", _boss_pos())
-		if is_iron_boss(): _clear_iron_support()
+		if is_iron_boss() or is_gunship_boss() or is_scorpion_boss(): _clear_iron_support()
 		if endless_mode:
 			state = "intermission"
 			endless_intermission = 1.0
@@ -1352,9 +1593,9 @@ func start_game(mode := "checkpoint", parameter_index := 0, development := false
 	if state != "start": return
 	if development: return # Removed Lab B experiment mode; normal development profiles remain.
 	if development or boss_only: _use_development_profile()
-	elif not mission_unlocked(3 if infinite else clampi(level_index,0,2)): return
+	elif not mission_unlocked(3 if infinite else clampi(level_index,0,CAMPAIGNS.LEVELS.size()-1)): return
 	boss_test_mode = boss_only
-	boss_test_kind = test_boss if boss_only and test_boss in ["mecha","iron"] else "eyeball"
+	boss_test_kind = test_boss if boss_only and test_boss in ["mecha","iron","gunship","scorpion"] else "eyeball"
 	developer_mode = development
 	selected_level = 0 if development or boss_only else clampi(level_index, 0, CAMPAIGNS.LEVELS.size() - 1)
 	endless_mode = infinite and not development and not boss_only
@@ -1374,6 +1615,7 @@ func start_game(mode := "checkpoint", parameter_index := 0, development := false
 	lab_panel.expanded = false
 	lab_panel.panel.hide()
 	_new_run()
+	if is_instance_valid(tutorial_coach): tutorial_coach.reset()
 	_gate_gameplay_input()
 	if not attract_mode: get_tree().paused = false
 
@@ -1442,6 +1684,9 @@ func _clear_world() -> void:
 	world_audio.stop_all()
 	boss_entering = false
 	coin_drops.clear(); enemies.clear(); obstacles.clear(); pickups.clear(); shots.clear(); threats.clear()
+	platforms.clear()
+	floor_y = GD.GROUND_Y
+	drop_left = 0.0
 	for spikes in ground_spikes:
 		if is_instance_valid(spikes): spikes.queue_free()
 	ground_spikes.clear()
@@ -1457,6 +1702,9 @@ func _clear_world() -> void:
 	if is_instance_valid(boss_actor): boss_actor.reset_for_battle(false)
 	if is_instance_valid(mecha_actor): mecha_actor.reset_for_battle(false)
 	if is_instance_valid(iron_actor): iron_actor.reset_for_battle(false)
+	if is_instance_valid(gunship_actor): gunship_actor.reset_for_battle(false)
+	if is_instance_valid(scorpion_actor): scorpion_actor.reset_for_battle(false)
+	shell_bursts.clear()
 
 func _clear_boss_attacks() -> void:
 	if is_instance_valid(iron_actor): iron_actor.clear_projectiles()
@@ -1474,6 +1722,10 @@ func _update_fx(delta: float) -> void:
 	for i in range(floaters.size() - 1, -1, -1):
 		floaters[i].pos.y -= 30 * delta; floaters[i].life -= delta
 		if floaters[i].life <= 0: floaters.remove_at(i)
+	for i in range(shell_bursts.size() - 1, -1, -1):
+		shell_bursts[i].life -= delta
+		shell_bursts[i].age = float(shell_bursts[i].get("age",0.0))+delta
+		if shell_bursts[i].life <= 0: shell_bursts.remove_at(i)
 
 func _emit(origin: Vector2, color: Color, count: int, speed: float) -> void:
 	if not developer_mode and is_instance_valid(settings) and not bool(settings.options.cosmetic_vfx): return
@@ -1510,6 +1762,8 @@ func _update_parallax() -> void:
 	# Track and ground actors share the same world distance, so their feet do
 	# not slide relative to the rail artwork.
 	track_layer.scroll_offset = Vector2(-roundf(distance), 0)
+	for index in range(backdrop_layers.size()):
+		backdrop_layers[index].scroll_offset = Vector2(-roundf(distance * backdrop_factors[index]), 0)
 func _can_stand() -> bool:
 	var standing_rect := player_visual.standing_rect_at(player)
 	for obstacle in obstacles:
@@ -1521,7 +1775,56 @@ func _can_stand() -> bool:
 func _player_hitbox() -> Rect2: return player_visual.hurtbox_rect()
 func _guard_hitbox() -> Rect2: return player_visual.guard_rect()
 func _player_center() -> Vector2: return _player_hitbox().get_center()
-func _grounded() -> bool: return is_zero_approx(player.y - GD.GROUND_Y)
+func _grounded() -> bool: return is_zero_approx(player.y - floor_y)
+
+# One rail picture with its support pylons; direction -1 mirrors it. The pylons
+# go down first and darker, from the rail underside to the main track.
+func _draw_rail_piece(origin: Vector2, direction: float) -> void:
+	draw_set_transform(origin,0.0,Vector2(direction,1))
+	var pylon: Vector2 = SUPPORT_TEXTURE.get_size()
+	var underside: float = PLATFORM_DECK_ROW+PLATFORM_HEIGHT
+	for center in SUPPORT_CENTERS:
+		draw_texture_rect(SUPPORT_TEXTURE,Rect2(Vector2(float(center)-pylon.x*0.5,underside),pylon),false,SUPPORT_TINT)
+	draw_texture_rect(PLATFORM_TEXTURE,Rect2(Vector2.ZERO,PLATFORM_TEXTURE.get_size()),false)
+	draw_set_transform(Vector2.ZERO)
+
+# The rail body: the deck is its top edge, and it is as long as what is drawn.
+func _rail_rect(platform: Dictionary) -> Rect2:
+	return Rect2(float(platform.x)+PLATFORM_INSET,float(platform.y),float(platform.w)-PLATFORM_INSET*2.0,PLATFORM_HEIGHT)
+
+# Finds the surface under the player after a vertical move. A rail deck catches
+# feet coming down onto it, so jumping up through a rail lands on it.
+func _resolve_floor(previous_y: float) -> void:
+	var support: float = GD.GROUND_Y
+	if drop_left <= 0.0 and velocity_y >= 0.0:
+		for platform in platforms:
+			var rect := _rail_rect(platform)
+			if player.x < rect.position.x or player.x > rect.end.x: continue
+			if previous_y <= rect.position.y+0.5 and player.y >= rect.position.y: support = minf(support,rect.position.y)
+	floor_y = support
+	if player.y >= floor_y:
+		player.y = floor_y
+		velocity_y = 0
+
+func _spawn_platform(event: Dictionary) -> void:
+	# A long rail is two pictures whose end plates touch.
+	var width: float = PLATFORM_TEXTURE.get_width()
+	if bool(event.get("long",false)): width = width*2.0-PLATFORM_INSET*2.0
+	var platform := {"x":GD.VIEW_SIZE.x+40.0,"w":width,"y":GD.GROUND_Y-PLATFORM_RISE}
+	platforms.append(platform)
+	# Riders stand toward the far end so the player sees them before reaching them.
+	var riders: Array = event.get("riders",[])
+	for index in range(riders.size()):
+		var kind: String = str(riders[index])
+		if kind not in PLATFORM_RIDERS: continue
+		var fraction: float = 0.7 if riders.size() == 1 else lerpf(0.45,0.85,float(index)/float(riders.size()-1))
+		var at := Vector2(float(platform.x)+width*fraction,float(platform.y))
+		_spawn_enemy(kind,0.0,false)
+		if kind in ["light","heavy"]: turrets.back().position = turret_root.to_local(at)
+		else:
+			var trooper: Node2D = aerial_riflemen.back()
+			trooper.position = turret_root.to_local(at)
+			trooper.floor_y = trooper.position.y
 func _boss_pos() -> Vector2:
 	if boss_mode and is_mechanical_boss() and is_instance_valid(_mechanical_actor()): return _mechanical_actor().position
 	if boss_mode and is_instance_valid(boss_actor) and boss_actor.visible:
@@ -1533,6 +1836,13 @@ func _circle_rect(center: Vector2, radius: float, rect: Rect2) -> bool:
 func _line_circle(a: Vector2, b: Vector2, center: Vector2, radius: float) -> bool: return Geometry2D.get_closest_point_to_segment(center, a, b).distance_to(center) <= radius
 
 func _draw() -> void:
+	for platform in platforms:
+		# Drawn first: rails sit behind every actor. A long rail is the picture plus
+		# its mirror image, butted end to end so the drawing is as long as the box.
+		var piece: Vector2 = PLATFORM_TEXTURE.get_size()
+		var top: float = float(platform.y)-PLATFORM_DECK_ROW
+		_draw_rail_piece(Vector2(float(platform.x),top),1.0)
+		if float(platform.w) > piece.x+1.0: _draw_rail_piece(Vector2(float(platform.x)+float(platform.w),top),-1.0)
 	for coin in coin_drops:
 		draw_circle(coin.pos, 14, Color(1, 0.65, 0.1, 0.12))
 		draw_texture_rect(RETRO.coin(float(Time.get_ticks_msec())*0.001,float(coin.get("vx",0.0))*0.01), Rect2(coin.pos-Vector2(16,16),Vector2(32,32)),false)
@@ -1543,10 +1853,19 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([pickup.pos + Vector2(-9, -47), pickup.pos + Vector2(0, -39), pickup.pos + Vector2(9, -47)]), Color("ffb32e"), 3)
 		draw_texture_rect(GRENADE_TEXTURE, Rect2(pickup.pos - Vector2(24, 24), Vector2(48, 48)), false)
 	for object in obstacles: _draw_obstacle(object)
+	for burst in shell_bursts:
+		# Landing blast: each weapon has its own explosion (dirt for mortars, fireball for bombs, gas for acid).
+		EXPLOSION.draw(self,str(burst.get("style","mortar")),burst.pos,float(burst.get("age",0.0)))
 	for bullet in threats:
 		var threat_color: Color = bullet.get("color", RED)
 		draw_circle(bullet.pos, bullet.radius + float(bullet.get("glow",8.0)), Color(threat_color, 0.12))
-		if threat_color.b > threat_color.r*1.2:
+		if PROJECTILES.has(str(bullet.get("style",""))):
+			_draw_projectile(str(bullet.style),bullet.pos,bullet.velocity)
+		elif str(bullet.get("style","")) == "tracer":
+			var tail: Vector2 = bullet.pos-bullet.velocity.normalized()*54.0
+			draw_line(tail,bullet.pos,Color(1.0,0.35,0.2,0.55),7.0)
+			draw_line(tail,bullet.pos,Color("fff3dc"),2.5)
+		elif threat_color.b > threat_color.r*1.2:
 			draw_circle(bullet.pos,bullet.radius,threat_color)
 		elif threat_color.g > 0.3:
 			_draw_retro_round(bullet.pos,bullet.velocity,Vector2(bullet.radius*3.5,bullet.radius*1.4),RETRO.rifle_round())
@@ -1613,6 +1932,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		lab.finish(score, "window_close", player, segment, boss_mode)
 
+func stop_weapon_audio() -> void:
+	weapon_audio.stop_all()
+
 func set_ui_paused(value: bool) -> void:
 	if state not in ["playing", "intermission", "boss_intro"]: return
 	ui_paused = value
@@ -1650,7 +1972,7 @@ func start_level(index: int) -> void:
 	start_game("checkpoint", 0, false, false, index)
 
 func start_endless(difficulty := "") -> void:
-	if state != "start" or not mission_unlocked(3): return
+	if state != "start" or not endless_unlocked(): return
 	if not difficulty.is_empty():
 		endless_difficulty = difficulty if difficulty in ["easy","normal","hard"] else "normal"
 	start_game("campaign", 0, false, false, 0, true)
@@ -1671,7 +1993,7 @@ func current_stage_name() -> String:
 
 func mode_caption() -> String:
 	if endless_mode: return tr("ENDLESS / %s / WAVE %02d") % [tr(endless_difficulty.to_upper()),endless_wave]
-	if boss_test_mode: return "IRON BASTION TEST" if is_iron_boss() else ("MECHA BOSS TEST" if is_mecha_boss() else "EYEBALL BOSS TEST")
+	if boss_test_mode: return "IRON BASTION TEST" if is_iron_boss() else ("MECHA BOSS TEST" if is_mecha_boss() else ("RAZORWING TEST" if is_gunship_boss() else ("DEATHSTALKER TEST" if is_scorpion_boss() else "EYEBALL BOSS TEST")))
 	return tr("LEVEL %02d") % (selected_level + 1)
 
 func record_key() -> String:
@@ -1732,6 +2054,7 @@ func _finish_endless_selection() -> void:
 
 func _continue_endless() -> void:
 	endless_wave += 1
+	_set_backdrop(_backdrop_name(),BACKDROP_FADE)
 	state = "playing"
 	if endless_wave % 5 == 0:
 		segment = 3
@@ -1745,6 +2068,72 @@ func _apply_level_look() -> void:
 	background_layer.modulate = tint
 	middle_layer.modulate = tint
 	track_layer.modulate = tint
+	_set_backdrop(_backdrop_name())
+
+func _backdrop_name() -> String:
+	if endless_mode: return ENDLESS_BACKDROPS[int((endless_wave-1)/5.0)%ENDLESS_BACKDROPS.size()]
+	return str(CAMPAIGNS.LEVELS[selected_level].get("backdrop",""))
+
+# Swaps the parallax set. A fade is used when the set changes mid-run (Endless).
+func _set_backdrop(backdrop: String, fade_time := 0.0) -> void:
+	if not BACKDROPS.has(backdrop): backdrop = ""
+	if is_instance_valid(backdrop_tween): backdrop_tween.kill()
+	for layer in backdrop_fading:
+		if is_instance_valid(layer): layer.queue_free()
+	backdrop_fading.clear()
+	var changed: bool = backdrop != active_backdrop
+	var fade: bool = changed and fade_time > 0.0
+	if is_instance_valid(scene_filter):
+		# The far layer is the scene's light: the filter takes its colour from it.
+		var far_texture: Texture2D = BACKDROPS[backdrop][0].texture if BACKDROPS.has(backdrop) else background_layer.get_node("Image").texture
+		scene_filter.set_source(far_texture,fade_time if fade else 0.0)
+	# The default sky and mid layers step aside for a mission's own set.
+	var default_alpha: float = 1.0 if backdrop.is_empty() else 0.0
+	for layer in [background_layer,middle_layer]:
+		if not fade: layer.modulate.a = default_alpha
+		elif default_alpha > 0.0 and not layer.visible: layer.modulate.a = 0.0
+		layer.visible = default_alpha > 0.0 or fade
+	if not changed: return
+	active_backdrop = backdrop
+	if fade: backdrop_fading = backdrop_layers.duplicate()
+	else:
+		for layer in backdrop_layers: layer.queue_free()
+	backdrop_layers.clear()
+	backdrop_factors.clear()
+	for spec in BACKDROPS.get(backdrop,[]):
+		var texture: Texture2D = spec.texture
+		var width: float = texture.get_width() * BACKDROP_SCALE
+		var layer := Parallax2D.new()
+		layer.z_index = int(spec.z)
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		layer.repeat_size = Vector2(width * 2.0, 0)
+		layer.ignore_camera_scroll = true
+		for mirrored in [false, true]:
+			var sprite := Sprite2D.new()
+			sprite.texture = texture
+			sprite.centered = false
+			sprite.scale = Vector2.ONE * BACKDROP_SCALE
+			sprite.flip_h = mirrored
+			sprite.position = Vector2(width if mirrored else 0.0, float(spec.y))
+			layer.add_child(sprite)
+		if fade: layer.modulate.a = 0.0
+		add_child(layer)
+		backdrop_layers.append(layer)
+		backdrop_factors.append(float(spec.factor))
+	_update_parallax()
+	if not fade: return
+	backdrop_tween = create_tween().set_parallel(true)
+	for layer in backdrop_layers: backdrop_tween.tween_property(layer,"modulate:a",1.0,fade_time)
+	for layer in backdrop_fading: backdrop_tween.tween_property(layer,"modulate:a",0.0,fade_time)
+	for layer in [background_layer,middle_layer]: backdrop_tween.tween_property(layer,"modulate:a",default_alpha,fade_time)
+	backdrop_tween.chain().tween_callback(_finish_backdrop_fade)
+
+func _finish_backdrop_fade() -> void:
+	for layer in backdrop_fading:
+		if is_instance_valid(layer): layer.queue_free()
+	backdrop_fading.clear()
+	background_layer.visible = active_backdrop.is_empty()
+	middle_layer.visible = active_backdrop.is_empty()
 
 func _meta_enabled() -> bool:
 	return not developer_mode and not boss_test_mode and not ui_preview
@@ -1757,6 +2146,11 @@ func _meta_effect(key: String) -> float:
 	if key == "drain": return maxf(-0.7,value)
 	return value
 
+# Smart weapon choice, automatic reload and automatic guard are always on now
+# (user 2026-11-29); the old capstone IDs grant other bonuses in build_data.gd.
+func _assist() -> bool:
+	return not developer_mode
+
 func _upgrade(id: String) -> bool:
 	return _meta_enabled() and is_instance_valid(progression) and progression.has_upgrade(id)
 
@@ -1765,8 +2159,9 @@ func guard_capacity() -> float:
 
 func guard_regen() -> float:
 	if developer_mode: return float(lab_panel.values.guard_regen)
-	if _upgrade("fast_regen"): return (50.0 + (float(endless_talent_effects.get("regen",0.0)) if endless_mode else 0.0)) * BALANCE.GUARD_REGEN_MULTIPLIER
-	return (12.5 + _meta_effect("regen")) * BALANCE.GUARD_REGEN_MULTIPLIER
+	# Normal play regenerates 1.3x faster than the calibrated baseline (user 2026-11-29).
+	if _upgrade("fast_regen"): return (50.0 + (float(endless_talent_effects.get("regen",0.0)) if endless_mode else 0.0)) * BALANCE.GUARD_REGEN_MULTIPLIER * REGEN_BOOST
+	return (12.5 + _meta_effect("regen")) * BALANCE.GUARD_REGEN_MULTIPLIER * REGEN_BOOST
 
 func _register_kill(kind: String, origin: Vector2) -> void:
 	run_total_kills += 1
@@ -1824,7 +2219,7 @@ func _settle_run(completed: bool) -> void:
 	settlement = {"bonus": bonus, "paid": bonus == 0 or progression.credit(bonus)}
 
 func _auto_select_weapon() -> void:
-	if not _upgrade("auto_weapon") or manual_piercer_lock or selected_slot == 2 or reload_left > 0: return
+	if not _assist() or manual_piercer_lock or selected_slot == 2 or reload_left > 0: return
 	var armor := 0
 	var nearest := INF
 	var origin := player_visual.muzzle_world_position()
@@ -1869,7 +2264,7 @@ func _auto_select_weapon() -> void:
 			var distance_to_target: float = origin.distance_squared_to(soldier.global_position)
 			if distance_to_target < nearest:
 				nearest = distance_to_target
-				armor = 0
+				armor = int(soldier.required_penetration(origin,ray_end)) if soldier.has_method("required_penetration") else 0
 	var desired := _best_weapon_for_armor(armor)
 	if desired != weapon_index: _select_slot(desired,true)
 
@@ -1897,8 +2292,13 @@ func _control_tapped(action: String) -> bool:
 func mission_unlocked(index: int) -> bool:
 	return play_profile == "development" or index <= progression.unlocked_stage
 
+# Clearing Level 03 (unlocked_stage 3) opens both Level 04 and Endless.
+func endless_unlocked() -> bool:
+	return mission_unlocked(3)
+
 func _use_development_profile() -> void:
 	progression = development_profile
+	progression.all_unlocked = true # Development owns every upgrade
 	play_profile = "development"
 	if is_instance_valid(session_profile):
 		session_profile.queue_free()
@@ -1955,8 +2355,8 @@ func _guard_drain() -> float:
 func _guard_delay() -> float:
 	return maxf(0.0, float(lab_panel.values.guard_delay) + _meta_effect("regen_delay") + (0.0 if developer_mode else BALANCE.GUARD_EXTRA_DELAY))
 
-func _consume_guard_hit() -> void:
-	guard_energy = maxf(0.0, guard_energy - _guard_hit_cost())
+func _consume_guard_hit(cost_scale := 1.0) -> void:
+	guard_energy = maxf(0.0, guard_energy - _guard_hit_cost() * cost_scale)
 	guard_idle = 0
 	if guard_energy <= 0:
 		guarding = false
@@ -1964,7 +2364,7 @@ func _consume_guard_hit() -> void:
 		guard_lock = maxf(0.1,float(lab_panel.values.guard_lock)+_meta_effect("guard_lock"))
 
 func _auto_reload_empty() -> void:
-	if state == "playing" and selected_slot != 2 and _upgrade("auto_weapon") and ammo[weapon_index] <= 0 and reload_left <= 0 and shot_left <= 0:
+	if state == "playing" and selected_slot != 2 and _assist() and ammo[weapon_index] <= 0 and reload_left <= 0 and shot_left <= 0:
 		_reload()
 
 func _update_kamikaze_drones(delta: float) -> void:
@@ -2000,14 +2400,19 @@ func _update_aerial_riflemen(delta: float) -> void:
 				_consume_guard_hit()
 			elif soldier.contact_left <= 0 and soldier.body_rect().intersects(_player_hitbox()):
 				soldier.contact_left = 0.8
-				_receive(false,"AERIAL RIFLEMAN")
+				_receive(false,"AERIAL RIFLEMAN" if soldier.get("kind") == null else _soldier_kind(soldier).to_upper()+" CONTACT")
+				if soldier.has_method("on_contact"): soldier.on_contact()
 				if state != "playing": return
 		if soldier.is_finished():
 			soldier.queue_free()
 			aerial_riflemen.remove_at(index)
 
 func refresh_boss_hud(hud: Node) -> void:
-	if is_iron_boss():
+	if is_scorpion_boss():
+		hud.apply_scorpion_state(int(boss.hp),int(boss.get("maximum",SCORPION.HEALTH)))
+	elif is_gunship_boss():
+		hud.apply_gunship_state(int(boss.hp),int(boss.get("maximum",GUNSHIP.HEALTH)))
+	elif is_iron_boss():
 		hud.apply_iron_state(int(boss.hp),int(boss.get("maximum",24)),iron_actor.cannon_hp,iron_actor.launcher_hp,iron_actor.plate_hp)
 	elif is_mechanical_boss():
 		hud.apply_mecha_state(int(boss.hp),int(boss.get("maximum",MECHA_DATA.HEALTH)))

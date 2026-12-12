@@ -6,7 +6,7 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	assert(game.state == "start" and paused and game.menu_demo.active)
-	assert(game.music.playing and game.music.stream == game.music.normal_music)
+	assert(game.music.playing and game.music.stream == game.music.menu_music)
 	var demo = game.menu_demo.session
 	assert(demo.scene_file_path == "res://main.tscn" and demo.attract_mode)
 	assert(demo.menu_demo == null and not demo.lab.enabled)
@@ -24,12 +24,12 @@ func run() -> void:
 	assert(game.turrets.is_empty() and game.shots.is_empty() and game.threats.is_empty())
 	game.start_level(0)
 	assert(not game.menu_demo.active and not game.menu_demo.visible and game.menu_demo.session == null)
-	game.progression.owned["auto_guard"] = true
+	# Auto guard is always on now; no upgrade needed.
 	game.guard_energy = 100
 	game._spawn_ground_spikes()
 	game.ground_spikes[0].position = game.player
 	game._update_world(0)
-	assert(game.state == "playing" and game.guarding and game.guard_energy == 82)
+	assert(game.state == "playing" and game.guarding and is_equal_approx(game.guard_energy,100.0-game._guard_hit_cost()))
 	assert(game.ground_spikes.is_empty())
 	game._reset_player()
 	game.guard_energy = 0
