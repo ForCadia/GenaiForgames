@@ -14,7 +14,7 @@
 |---|---|
 | 游戏 | EverFront，横版自动卷轴射击，Godot 4.7.2，GDScript。五关 + 无尽，五个 Boss，内容完整可玩 |
 | 最后改动 | 2026-11-29 晚。之后代码没有动过 |
-| **Git** | **11 月 29 日一整天的改动全部没提交**（99 项，含第四、五关和所有新美术）。本地 `master` 比 `origin/main` 多 6 个提交，也没推送。丢了就没了，见第 12 节 |
+| **Git** | 11 月 29 日的改动已在 12 月 12 日提交到本地 `master`，**还没推送**，只在这台电脑上，见第 12 节 |
 | 最新安装包 | 桌面 `EverFront_Web.zip`（54 MB）：12 月 12 日重新导出对比，和当前代码逐字节相同。`EverFront_Windows.zip`（128 MB）：只差最后那个网页专用的判断，对 Windows 没影响 |
 | itch 页面 | https://williamzhuz.itch.io/everfront 。作者自己上传；新包传没传上去没有记录 |
 | 课程提交 | 论文、发布说明、演示文稿在 `marketing/final/` 和桌面的 `EverFront_Final_Submission`。Canvas 交没交没有记录 |
@@ -22,7 +22,7 @@
 
 **最先该做的三件事**
 
-1. 提交代码（第 12 节有现成命令和注意事项）。
+1. 问作者要不要推送到 GitHub。
 2. 修炮弹落地爆炸在地面上滑的问题（第 10 节第 1 条，改一行）。
 3. 发布说明里有两句和上线版本不符，要改（第 9 节）。
 
@@ -375,25 +375,10 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 
 ## 12. Git
 
-- 远端 `https://github.com/ForCadia/GenaiForgames.git`，本地分支 `master` 跟踪 `origin/main`，多 6 个提交没推。
-- 提交前注意两个大文件：
-  - `build/EverFront_web.zip`（53 MB）没有被忽略，而且是旧包。先在 `.gitignore` 里把 `/build/web/`、`/build/web.zip` 两行换成 `/build/`。
-  - `marketing/rep4/media/EverFront_20s_Clip.mp4` 从 5 MB 变成了 55 MB。GitHub 超过 50 MB 会警告。确认要不要这个高清版，或者放仓库外。
-- 建议分几批提交，用明确路径，不用 `git add -A`：
-
-```bash
-# 1 代码和数据
-git add .gitignore AGENTS.md HANDOFF.md LEVEL_FOUR.md LEVEL_MODES.md PLAYER_MODES.md ASSET_LOG.csv export_presets.cfg
-git add *.gd *.gd.uid ui/*.gd ui/*.gd.uid tests/*.gd tests/*.gd.uid
-# 2 素材
-git add assets
-# 3 课程和商店文件（先处理那个 mp4）
-git add marketing/final marketing/rep4
-git status --short        # 应该只剩有意不提交的
-```
-
-- 这台机器会提示 CRLF 转 LF，正常。
-- 推送前问作者。
+- 远端 `https://github.com/ForCadia/GenaiForgames.git`，本地分支 `master` 跟踪 `origin/main`。11 月 29 日的改动已在 12 月 12 日分批提交。**本地的提交都还没推送**，只在这台电脑上；推送前问作者。
+- 唯一没提交的是 `marketing/rep4/media/EverFront_20s_Clip.mp4`：从 5 MB 变成了 55 MB，超过 GitHub 的 50 MB 警告线。等作者决定要不要高清版进仓库；不要就 `git restore` 它，会丢掉高清版，先另存一份。
+- `/build/` 整个忽略，安装包不进仓库。
+- 用明确路径 `git add`，不用 `git add -A`。这台机器会提示 CRLF 转 LF，正常。
 
 ---
 
