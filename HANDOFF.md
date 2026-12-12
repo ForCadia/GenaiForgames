@@ -14,17 +14,16 @@
 |---|---|
 | 游戏 | EverFront，横版自动卷轴射击，Godot 4.7.2，GDScript。五关 + 无尽，五个 Boss，内容完整可玩 |
 | 最后改动 | 2026-11-29 晚。之后代码没有动过 |
-| **Git** | 11 月 29 日的改动已在 12 月 12 日提交到本地 `master`，**还没推送**，只在这台电脑上，见第 12 节 |
+| **Git** | 11 月 29 日的改动已在 12 月 12 日提交并推送到 GitHub（公开仓库），见第 12 节 |
 | 最新安装包 | 桌面 `EverFront_Web.zip`（54 MB）：12 月 12 日重新导出对比，和当前代码逐字节相同。`EverFront_Windows.zip`（128 MB）：只差最后那个网页专用的判断，对 Windows 没影响 |
 | itch 页面 | https://williamzhuz.itch.io/everfront 。作者自己上传；新包传没传上去没有记录 |
 | 课程提交 | 论文、发布说明、演示文稿在 `marketing/final/` 和桌面的 `EverFront_Final_Submission`。Canvas 交没交没有记录 |
 | 测试 | 26 个里 12 个通过、14 个失败。失败的都是测试没跟上规则，见第 8 节 |
 
-**最先该做的三件事**
+**最先该做的两件事**
 
-1. 问作者要不要推送到 GitHub。
-2. 修炮弹落地爆炸在地面上滑的问题（第 10 节第 1 条，改一行）。
-3. 发布说明里有两句和上线版本不符，要改（第 9 节）。
+1. 修炮弹落地爆炸在地面上滑的问题（第 10 节第 1 条，改一行）。
+2. 发布说明里有两句和上线版本不符，要改（第 9 节）。
 
 ---
 
@@ -375,7 +374,7 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 
 ## 12. Git
 
-- 远端 `https://github.com/ForCadia/GenaiForgames.git`，本地分支 `master` 跟踪 `origin/main`。11 月 29 日的改动已在 12 月 12 日分批提交。**本地的提交都还没推送**，只在这台电脑上；推送前问作者。
+- 远端 `https://github.com/ForCadia/GenaiForgames.git`，本地分支 `master` 跟踪 `origin/main`。**仓库是公开的**。11 月 29 日的改动已在 12 月 12 日分批提交并推送（`git push origin master:main`）。以后每次推送前问作者。
 - 唯一没提交的是 `marketing/rep4/media/EverFront_20s_Clip.mp4`：从 5 MB 变成了 55 MB，超过 GitHub 的 50 MB 警告线。等作者决定要不要高清版进仓库；不要就 `git restore` 它，会丢掉高清版，先另存一份。
 - `/build/` 整个忽略，安装包不进仓库。
 - 用明确路径 `git add`，不用 `git add -A`。这台机器会提示 CRLF 转 LF，正常。
