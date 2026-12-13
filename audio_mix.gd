@@ -5,7 +5,6 @@ extends RefCounted
 # half loudness, per user 2026-11-29.
 const GAINS_DB := {
 	"untitled_loop60.ogg": -6.71,
-	"factory_loops.mp3": -7.75, # user's Suno track, matched to untitled_loop60
 
 	"chase_mode_loop60.ogg": -4.96,
 	"boss_melee_sword.wav": 2.95,

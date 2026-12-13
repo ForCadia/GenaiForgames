@@ -97,6 +97,27 @@ func run() -> void:
 		_check(bombs[0].velocity.x < 0.0, "A dropped bomb must keep the bomber's forward speed")
 	game._clear_world()
 
+	# A blast on the track leaves with it, and stays put once the player is down.
+	game._shell_burst({"pos":Vector2(800,600),"blast":46.0,"style":"mortar"})
+	var blast: Dictionary = game.shell_bursts.back()
+	var blast_x: float = blast.pos.x
+	var travelled: float = game.distance
+	_step(0.5)
+	_check(game.state == "playing" and game.distance > travelled+50.0, "The track must be moving for the blast check")
+	_check(absf((blast_x-float(blast.pos.x))-(game.distance-travelled)) < 0.5, "A blast must move exactly with the track")
+	var resting_x: float = blast.pos.x
+	game.state = "dead"
+	game._update_fx(0.1)
+	_check(is_equal_approx(float(blast.pos.x),resting_x), "A blast must stay put while the track stands still")
+	game.state = "playing"
+
+	# The upgrade texts must show the regeneration the player really gets.
+	var rate: float = game.BALANCE.GUARD_REGEN_MULTIPLIER*game.REGEN_BOOST
+	var tree: Dictionary = preload("res://build_data.gd").NODES
+	for pair in [[tree.regen_one.text,tree.regen_one.effects.regen*rate],[tree.regen_two.text,tree.regen_two.effects.regen*rate],[tree.fast_regen.text,50.0*rate],
+			[preload("res://endless_talents.gd").POOL.recovery.text,preload("res://endless_talents.gd").POOL.recovery.effects.regen*rate]]:
+		_check(("%.1f" % pair[1]) in str(pair[0]), "Upgrade text '%s' must show %.1f per second" % pair)
+
 	# Full run of the level with a held shield, then the scorpion.
 	game.return_to_start()
 	game.start_level(4)

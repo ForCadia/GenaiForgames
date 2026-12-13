@@ -1238,8 +1238,7 @@ func _die(cause: String) -> void:
 
 func _start_segment(index: int, preserve_motion := false) -> void:
 	checkpoint_grenades = grenade_count
-	# Stages 1-3 play the original combat track, stage 4 the new one; Endless alternates per wave.
-	music.play_track(false,(endless_wave%2 == 0) if endless_mode else index >= 3)
+	music.play_track(false)
 	segment = index; segment_time = 0; next_event = 0; segment_transition_pending = false; boss_mode = false
 	next_budget_spawn_at = 0.0
 	checkpoint_score = score; checkpoint_stats = stats.duplicate(true); checkpoint_ammo = ammo.duplicate()
@@ -1722,7 +1721,10 @@ func _update_fx(delta: float) -> void:
 	for i in range(floaters.size() - 1, -1, -1):
 		floaters[i].pos.y -= 30 * delta; floaters[i].life -= delta
 		if floaters[i].life <= 0: floaters.remove_at(i)
+	# A blast on the track leaves with it; the track stands still once the player is down.
+	var track_shift: float = 0.0 if state == "dead" else _scroll()*delta
 	for i in range(shell_bursts.size() - 1, -1, -1):
+		shell_bursts[i].pos.x -= track_shift
 		shell_bursts[i].life -= delta
 		shell_bursts[i].age = float(shell_bursts[i].get("age",0.0))+delta
 		if shell_bursts[i].life <= 0: shell_bursts.remove_at(i)

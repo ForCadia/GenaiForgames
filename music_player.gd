@@ -4,13 +4,11 @@ const MIX := preload("res://audio_mix.gd")
 const BLEND_TIME := 1.5 # seconds of crossfade whenever the track changes
 const SILENT_DB := -40.0
 
-# Combat music is chosen per stage by main.gd: the original track for stages 1-3,
-# the new track for stage 4, alternating per wave in Endless. The Boss has its own
-# track and the title menu keeps the original one. Every track loops, and every
-# change crossfades: the old track fades out on a second player while the new one
-# fades in.
+# The original track loops without a break through the title menu, every stage and
+# every Endless wave. Only a Boss has its own track. Both loop, and the change
+# between them crossfades: the old track fades out on a second player while the new
+# one fades in.
 var original_music: AudioStreamOggVorbis = preload("res://assets/music/untitled_loop60.ogg").duplicate()
-var new_music: AudioStreamMP3 = preload("res://assets/music/factory_loops.mp3").duplicate()
 var boss_music: AudioStreamOggVorbis = preload("res://assets/music/chase_mode_loop60.ogg").duplicate()
 var menu_music: AudioStreamOggVorbis = original_music
 var silent := false
@@ -23,18 +21,17 @@ func _ready() -> void:
 	bus = "Music"
 	volume_db = MIX.gain("untitled_loop60.ogg")
 	original_music.loop = true
-	new_music.loop = true
 	boss_music.loop = true
 	outgoing.bus = "Music"
 	outgoing.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(outgoing)
 
-func play_track(is_boss: bool, use_new := false) -> void:
+func play_track(is_boss: bool) -> void:
 	if silent: return
 	started = true
-	var next_track: AudioStream = boss_music if is_boss else (new_music if use_new else original_music)
-	var target: float = MIX.gain("chase_mode_loop60.ogg" if is_boss else ("factory_loops.mp3" if use_new else "untitled_loop60.ogg"))
-	# No restart when the same track carries on (checkpoints, next stage).
+	var next_track: AudioStream = boss_music if is_boss else original_music
+	var target: float = MIX.gain("chase_mode_loop60.ogg" if is_boss else "untitled_loop60.ogg")
+	# No restart when the same track carries on (menu, checkpoints, next stage or wave).
 	if stream == next_track and playing: return
 	if blend and blend.is_valid(): blend.kill()
 	if playing and stream != null:
