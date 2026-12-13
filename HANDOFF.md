@@ -35,6 +35,7 @@ godot --headless --path . --check-only --script res://main.gd     # 只查语法
 godot --headless --audio-driver Dummy --path . --script res://tests/level_five_smoke.gd -- --lab-test
 godot --headless --audio-driver Dummy --path . --script res://tests/pressure_report.gd            # 各阶段威胁分
 godot --audio-driver Dummy --path . --resolution 960x720 --script res://tests/capture_level_five.gd -- --lab-test   # 静音截图
+godot --audio-driver Dummy --path . --windowed --resolution 1920x1440 --position 4000,4000 --fixed-fps 60 --disable-vsync --script res://tests/capture_store.gd -- --lab-test level4   # 商店截图：演示 AI 真打，输出 tmp/store_capture/；不写场景名就全部重拍
 ```
 
 一次跑一组测试，带超时：
@@ -129,7 +130,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 
 动画是作者看过定下来的，不裁切、不改节奏、不换色。源文件在 `F:\AI_Shared_Notes\CreedWorkshop_Intro\`。游戏窗口是 4:3，所以上下有黑边，字标是从画面下沿升起来的，不是从窗口底部。
 
-图标来自同一个字标，没有重画。`icon.ico`（Windows 的 exe、窗口和任务栏）48 像素以上是完整 CREED，32 以下换成高个 E 加波浪，因为完整字标缩小后看不清。`icon.png` 是项目图标，`icon_web.png`（简化版）是网页标签页图标。三个都在 `project.godot` 的 `[application]` 里设置，导出预设里的图标留空即可。1024 像素的原图在桌面 `Creed_Icon`。
+游戏图标是主角头盔侧脸加护盾和火花，PixelLab 按 `helmet.png` 和商店封面生成（作者要求单独给游戏生成一个，替换了当天先用的 Creed 字标图标）。`icon.ico`（Windows 的 exe、窗口和任务栏）48 像素以上是整幅，32 以下只裁头盔和护盾边，缩小后才看得清。`icon.png` 是项目图标，`icon_web.png`（裁近版）是网页标签页图标。三个都在 `project.godot` 的 `[application]` 里设置，导出预设里的图标留空即可。1024 像素的原图在桌面 `EverFront_Icon`；Creed 字标图标留给工作室用，在桌面 `Creed_Icon`。
 
 ### 2.8 音乐和音效
 
@@ -411,4 +412,4 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 | 10-30 ~ 11-01 | Lab C：美术、音效、三关、无尽、三个 Boss、构筑树、中英文 |
 | 11-12 ~ 11-15 | Rep 4：商店页、宣传素材，默认英文，撤掉 Lab B 入口 |
 | 11-29 | 第四、五关，八种新敌人，两个新 Boss，四套背景，上层轨道，新爆炸，新音效和音乐，新手教程，辅助功能常驻，Web 优化，期末作业 |
-| 12-12 | 本交接文档；重新跑全部测试和几项专项检查；推送到 GitHub；修构筑树在网页版的缺字和回盾数字、爆炸跟着轨道走，音乐改回只用原曲，更新发布说明；加 Creed Workshop 开场 logo 和图标 |
+| 12-12 | 本交接文档；重新跑全部测试和几项专项检查；推送到 GitHub；修构筑树在网页版的缺字和回盾数字、爆炸跟着轨道走，音乐改回只用原曲，更新发布说明；加 Creed Workshop 开场 logo 和游戏图标 |
