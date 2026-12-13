@@ -13,17 +13,14 @@
 | 项目 | 状态 |
 |---|---|
 | 游戏 | EverFront，横版自动卷轴射击，Godot 4.7.2，GDScript。五关 + 无尽，五个 Boss，内容完整可玩 |
-| 最后改动 | 2026-11-29 晚。之后代码没有动过 |
-| **Git** | 11 月 29 日的改动已在 12 月 12 日提交并推送到 GitHub（公开仓库），见第 12 节 |
-| 最新安装包 | 桌面 `EverFront_Web.zip`（54 MB）：12 月 12 日重新导出对比，和当前代码逐字节相同。`EverFront_Windows.zip`（128 MB）：只差最后那个网页专用的判断，对 Windows 没影响 |
-| itch 页面 | https://williamzhuz.itch.io/everfront 。作者自己上传；新包传没传上去没有记录 |
+| 最后改动 | 2026-12-12：Creed Workshop 开场 logo 和程序图标、构筑树缺字、回盾数字、爆炸跟着轨道走、音乐改回只用原曲。之前的大改动是 2026-11-29 |
+| **Git** | 到 12 月 12 日换图标为止的改动都已提交并推送到 GitHub（公开仓库），见第 12 节 |
+| 最新安装包 | 桌面 `EverFront_Web.zip`（52 MB）、`EverFront_Windows.zip`（129 MB），12 月 12 日换完图标后重新打的，和当前代码一致 |
+| itch 页面 | https://creedworkshop.itch.io/everfront （账号改过名，旧地址 williamzhuz.itch.io/everfront 会自动跳过来）。作者自己上传；新包传没传上去没有记录 |
 | 课程提交 | 论文、发布说明、演示文稿在 `marketing/final/` 和桌面的 `EverFront_Final_Submission`。Canvas 交没交没有记录 |
 | 测试 | 26 个里 12 个通过、14 个失败。失败的都是测试没跟上规则，见第 8 节 |
 
-**最先该做的两件事**
-
-1. 修炮弹落地爆炸在地面上滑的问题（第 10 节第 1 条，改一行）。
-2. 发布说明里有两句和上线版本不符，要改（第 9 节）。
+**最先该做的**：第 10 节的待办按重要程度排好了。
 
 ---
 
@@ -120,19 +117,28 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 
 开发存档算作拥有全部节点（`progression.all_unlocked`）。
 
+天赋文字里的回盾数字是乘过 0.5 和 1.3 之后的实际值。改 `REGEN_BOOST` 或 `GUARD_REGEN_MULTIPLIER` 时要一起改文字，`level_five_smoke` 会检查两者是否一致。
+
 ### 2.6 第一关教程
 
 `ui/tutorial_coach.gd`。八步：移动、射击、手雷、护盾、地刺、激光、上层轨道、重甲。每种东西第一次出现时暂停、压暗、亮框、显示大按键。**八步教完之前炮塔不开火**（`turret_base.hold_fire`）。12 月 12 日实测：教完前敌方子弹和激光都是 0，教完后恢复。因为“重甲”那一步要到第四阶段才出现，所以第一关前三个阶段没有敌方火力。设置里关掉教程，炮塔就从头开火。
 
-### 2.7 音乐和音效
+### 2.7 开场 logo 和图标
+
+每次启动先放 5.6 秒的 Creed Workshop 动画（`ui/logo_intro.gd`，视频在 `assets/video/`），任意键或点击跳过，F10 仍是静音。音量、静音、全屏在开场就生效。Windows 用 1080p60，网页用 720p30，两个包各自只带自己那份。网页版：浏览器允许放声音就直接播，不允许就先显示 CLICK TO START，点一下再播。
+
+动画是作者看过定下来的，不裁切、不改节奏、不换色。源文件在 `F:\AI_Shared_Notes\CreedWorkshop_Intro\`。游戏窗口是 4:3，所以上下有黑边，字标是从画面下沿升起来的，不是从窗口底部。
+
+图标来自同一个字标，没有重画。`icon.ico`（Windows 的 exe、窗口和任务栏）48 像素以上是完整 CREED，32 以下换成高个 E 加波浪，因为完整字标缩小后看不清。`icon.png` 是项目图标，`icon_web.png`（简化版）是网页标签页图标。三个都在 `project.godot` 的 `[application]` 里设置，导出预设里的图标留空即可。1024 像素的原图在桌面 `Creed_Icon`。
+
+### 2.8 音乐和音效
 
 | 场合 | 曲子 |
 |---|---|
-| 主菜单、每关第 1–3 阶段、无尽奇数波 | `untitled_loop60.ogg`（原来的战斗曲） |
-| 每关第 4 阶段、无尽偶数波 | `factory_loops.mp3`（作者 11 月 29 日用 Suno 做的） |
+| 主菜单、所有阶段、无尽所有波次 | `untitled_loop60.ogg`，一直循环，中间不重头 |
 | 所有 Boss | `chase_mode_loop60.ogg` |
 
-换曲有 1.5 秒交叉淡入淡出，同一首不重头放（`music_player.gd`）。音量全部在 `audio_mix.gd` 的表里：音乐比校准值高 6 dB（作者要求翻倍），开火类音效低 6 dB（作者要求减半）。新敌人的音效是 OpenGameArt 的 CC0 真实录音，来源在 `assets/sfx/cc0/SOURCES.md`。`world_audio.gd` 里同一个非爆炸音效 60 毫秒内只播一次。
+进出 Boss 战有 1.5 秒交叉淡入淡出（`music_player.gd`）。作者 12 月 12 日定的：除了 Boss 都用最初那首。`factory_loops.mp3` 还在仓库里，但不再使用，网页包也不带它。音量全部在 `audio_mix.gd` 的表里：音乐比校准值高 6 dB（作者要求翻倍），开火类音效低 6 dB（作者要求减半）。新敌人的音效是 OpenGameArt 的 CC0 真实录音，来源在 `assets/sfx/cc0/SOURCES.md`。`world_audio.gd` 里同一个非爆炸音效 60 毫秒内只播一次。
 
 ---
 
@@ -140,6 +146,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 
 | 文件 | 管什么 |
 |---|---|
+| `ui/logo_intro.gd` / `.tscn` | 启动场景：Creed Workshop 开场 logo，播完或按任意键后切到 `main.tscn` |
 | `main.gd`（2420 行） | 主循环、玩家、子弹、刷怪、碰撞、Boss 流程、无尽流程、背景、绘制。最大也最容易改坏的文件 |
 | `game_data.gd` | 画面尺寸、玩家物理、枪、第一关时间线、眼球 Boss |
 | `campaign_data.gd` | 二到五关的阶段数据，字母代号见文件头注释 |
@@ -207,7 +214,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 - 上层轨道用厚的那张图，下面有深色支柱，每张图六根。
 
 **战斗**
-- 地面敌人的弹丸要带上轨道的速度。
+- 地面敌人的弹丸要带上轨道的速度；落在地上的爆炸也跟着轨道走（`main._update_fx`，`level_five_smoke` 会检查）。
 - 火箭直射，不追踪，不减速。
 - 弹幕不要太密。第五关刷怪不要多。
 - 判定不读动画帧，用计时器。
@@ -218,8 +225,10 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 **界面**
 - 文字能少就少，不要 AI 味的说明句。
 - 中英文要一致，不能混。
+- 只能用游戏字体里有的字符。网页版没有系统字体兜底，缺字会变成方块。负号写普通的 `-`，不要用长减号（U+2212）。检查脚本是 skill 里的 `glyph_check.py`。
 - 底部黑底提示条已经去掉，不要恢复。
 - 网页版主菜单的演示战斗要保留。
+- 启动先放 Creed Workshop 开场，动画本身不能改。
 
 **协作**
 - 中文回复。
@@ -228,7 +237,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 - 提交、推送、上传、发布都由作者决定。
 - 不要编造测试者、数据、时间、费用。没有记录就写没有记录。
 
-**已经作废、但在旧文档里还能看到的**：第四关每阶段一个 Boss；红色落点标记；火箭追踪；单击下蹲掉下轨道、实心轨道、双击跳上轨道；每一阶段底部的按键提示；自动护盾和智能切枪要买；战斗曲一首放完换下一首；运输机炮塔画在机身后面。
+**已经作废、但在旧文档里还能看到的**：第四关每阶段一个 Boss；红色落点标记；火箭追踪；单击下蹲掉下轨道、实心轨道、双击跳上轨道；每一阶段底部的按键提示；自动护盾和智能切枪要买；战斗曲一首放完换下一首、按阶段或波次换曲；运输机炮塔画在机身后面。
 
 ---
 
@@ -245,7 +254,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 | `assets/retro_shooter/sheet.png` | 作者提供的素材表：金币、枪口火光、火箭、旧爆炸 |
 
 - 第四、五关美术用 PixelLab 生成，任务 id 在 `LEVEL_FOUR.md` 后半和 `ASSET_LOG.csv`。生成次数两份记录不一致：`AGENTS.md` 写约 265，`LEVEL_FOUR.md` 写约 401；论文按作者要求写 265。
-- `ASSET_LOG.csv` 153 行。**11 月 29 日晚加的 28 个文件没有登记**：新的蝎子走路图、三种弹丸、四张爆炸图、`factory_loops.mp3`、全部 CC0 音效等。其中 `bomber_fly.png` 那行写的还是旧的 4 帧悬停版，现在是 8 帧平飞。
+- `ASSET_LOG.csv` 158 行。**11 月 29 日晚加的 28 个文件没有登记**：新的蝎子走路图、三种弹丸、四张爆炸图、`factory_loops.mp3`、全部 CC0 音效等。其中 `bomber_fly.png` 那行写的还是旧的 4 帧悬停版，现在是 8 帧平飞。
 - 还有 105 行的原始生成工具没有记录，权利状态是 UNCONFIRMED。
 
 ---
@@ -265,7 +274,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 ## 7. 网页版
 
 - Compatibility 渲染器，单线程，导出参数在 `export_presets.cfg` 的 `[preset.1]`（`[preset.0]` 是 Windows，别改错）。
-- 体积：pck 44.2 MB + wasm 39.5 MB。靠 `exclude_filter` 排除没用到的素材，从 90 MB 降下来。还能再去掉约 1.5 MB（`helmet.png`、`sheild.jpg`、`groundstab.png`、`background_moon_overlay.png`）。
+- 体积：pck 42.3 MB + wasm 39.5 MB。靠 `exclude_filter` 排除没用到的素材，从 90 MB 降下来。还能再去掉约 1.5 MB（`helmet.png`、`sheild.jpg`、`groundstab.png`、`background_moon_overlay.png`）。
 - 为了流畅，网页版关掉了全屏调色（`main.gd` 里 `OS.has_feature("web")`）。画面颜色和 Windows 版略有不同，是有意的。
 - 主菜单的演示战斗在网页上保留，停在菜单时会比较吃性能，进关卡后停止。
 - 作者反馈过“玩的时候 itch 上比 Windows 卡”。关掉调色之后有没有好转，**没有反馈记录**。如果还卡，下一步可以试：网页上减少披风的计算、减少粒子、把背景从三层减到两层。一次只改一样。
@@ -277,7 +286,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 
 26 个测试，**12 个通过，14 个失败**。失败的逐个查过原因：都是测试里写的规则或数字过时了，没有发现是游戏功能坏了。
 
-通过：`level_four`、`level_five`、`menu_demo`、`player_hud`、`turret`、`shield`、`settings`、`language`、`ui`、`ui_audio`、`coin_audio`、`airtime`（文件名都带 `_smoke.gd`）。
+通过：`level_four`、`level_five`、`menu_demo`、`player_hud`、`turret`、`shield`、`settings`、`language`、`ui`、`ui_audio`、`coin_audio`、`airtime`（文件名都带 `_smoke.gd`）。之后又加了 `logo_intro`，也通过，所以现在是 27 个里 13 个通过。
 
 | 失败的测试 | 停在 | 测试里的旧假设 | 现在的规则 |
 |---|---|---|---|
@@ -303,7 +312,8 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 当天另外做的检查：
 - 无尽第 5、10、15、20、25、30 波的 Boss 都能进场、战斗 20 秒、打死、进入选卡，背景按顺序切换。
 - 第一关教程八步全部触发，教完前没有敌方火力。
-- 五种爆炸都在真实画面里截图看过，图都画出来了（截图在 `tmp/capture/`，不在仓库里）。第 10 节第 1 条就是对比截图时发现的。
+- 网页包在无界面的 Edge 里打开过：能加载，没有控制台报错，选关和构筑树显示正常。
+- 五种爆炸都在真实画面里截图看过，图都画出来了（截图在 `tmp/capture/`，不在仓库里）。爆炸不跟着地面走的问题就是对比截图时发现的，当天已修。
 
 **从来没有人验证过的**：所有新音效和音量的听感；音乐淡入淡出的听感；第四、五关由外部玩家试玩；新安装包在浏览器里的流畅度。
 
@@ -312,7 +322,7 @@ python F:/AI_Shared_Notes/skills/godot-pixel-2d/scripts/run_smoke.py . C:/Users/
 ## 9. 发布和课程提交
 
 **发布**
-- itch：https://williamzhuz.itch.io/everfront 。网页包用 Replace 覆盖，链接不变；勾选在浏览器中运行。
+- itch：https://creedworkshop.itch.io/everfront （旧地址 williamzhuz 会自动跳转，文档里的旧链接不用改）。网页包用 Replace 覆盖，链接不变；勾选在浏览器中运行。
 - Duke 的旧部署：`people.duke.edu/~wz204/godotgame/`，见 `docs/DUKE_DEPLOYMENT.md`。README 里还有另一个旧地址 `~wz204/everfront/`。两个都是旧版本。
 - 打新包：
 
@@ -327,10 +337,7 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 - 生成这些文件的脚本在临时目录里，已经没了，以后直接改 docx / pptx。
 - 论文里的工作室规模按作者要求写 12 人。QA 冲刺（11 月 5 日）在项目里找不到任何记录，发布说明只写了标题，没有编内容。
 
-**发布说明和上线版本不符的地方**
-1. “the title screen no longer runs a second game in the background”：后来按作者要求恢复了，这句要删。
-2. 已知问题里的 “The Web title screen shows a plain scrolling scene”：同上，要删。
-3. 没写：自动切枪 / 换弹 / 开盾改为常驻、护盾恢复 1.3 倍、两个终极天赋换了、音乐按阶段切换。
+发布说明 12 月 12 日更新过，和当前版本一致。再改游戏时记得同步它（docx 改完用 Word 另存 PDF，要保持一页）。
 
 ---
 
@@ -338,14 +345,12 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 
 按重要程度排。
 
-1. **炮弹落地的爆炸不跟着地面走。** `main.gd` 的 `_update_fx` 只给 `shell_bursts` 计时，没有移动。以前爆炸只有 0.35 秒看不出来，换成 0.6–1.6 秒的新动画后，烟会停在屏幕上，地面从下面滑过去。改法：那个循环里加 `shell_bursts[i].pos.x -= _scroll()*delta`。注意 `_update_fx` 在死亡状态也会调用，那时地面不动，要一起判断。改完截两张图对比，然后重新打包。
-2. **构筑树的回盾数字和实际不符。** 恢复乘了 1.3，说明文字还是旧数：“提升至 25 能量/秒”实际 32.5，“+3.125”实际 +4.06，“+6.25”实际 +8.13。无尽天赋“护盾恢复 +3/秒”实际 +3.9。
-3. **自动护盾常驻之后，躲避变得没那么必要。** 实测满盾时站着穿过激光门或地刺都不会死，只扣 18 能量；能量空了才会死。第一关教程教的“跳过地刺”“滑过激光”因此可以直接硬吃。是不是想要的效果，要问作者。
-4. 14 个旧测试没跟上规则，见第 8 节的表。要么更新，要么删掉，别让失败的测试一直挂着。
-5. 爆炸动画的头几帧有一圈闪光，是 PixelLab 预设自带的。作者不喜欢弹幕上的圆圈，没有对爆炸表过态。
-6. 迫击炮的爆炸在暗背景上偏小偏黑（`explosion_fx.gd` 里倍率 0.6）。
-7. 素材日志缺 28 个文件；`docs/AI_DISCLOSURE.md` 停在 11 月 1 日，没提 Claude Code 和 PixelLab。itch 用的声明是新的，在 `marketing/final/ITCH_AI_DISCLOSURE.md`。
-8. `main.gd` 2420 行。再加 Boss 之前值得把 Boss 分发和无尽流程拆出去，但要先把测试修绿。
+1. **自动护盾常驻之后，躲避变得没那么必要。** 实测满盾时站着穿过激光门或地刺都不会死，只扣 18 能量；能量空了才会死。第一关教程教的“跳过地刺”“滑过激光”因此可以直接硬吃。是不是想要的效果，要问作者。
+2. 14 个旧测试没跟上规则，见第 8 节的表。要么更新，要么删掉，别让失败的测试一直挂着。
+3. 爆炸动画的头几帧有一圈闪光，是 PixelLab 预设自带的。作者不喜欢弹幕上的圆圈，没有对爆炸表过态。
+4. 迫击炮的爆炸在暗背景上偏小偏黑（`explosion_fx.gd` 里倍率 0.6）。
+5. 素材日志缺 28 个文件；`docs/AI_DISCLOSURE.md` 停在 11 月 1 日，没提 Claude Code 和 PixelLab。itch 用的声明是新的，在 `marketing/final/ITCH_AI_DISCLOSURE.md`。
+6. `main.gd` 2420 行。再加 Boss 之前值得把 Boss 分发和无尽流程拆出去，但要先把测试修绿。
 
 **提过、没定的想法**
 - 手雷旁边加一两个消耗品格子（临时护盾、空袭、弹药补给），捡起来按一个键用。作者问过“要不要做物品栏”，建议做这种小的，没有答复。
@@ -374,7 +379,7 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 
 ## 12. Git
 
-- 远端 `https://github.com/ForCadia/GenaiForgames.git`，本地分支 `master` 跟踪 `origin/main`。**仓库是公开的**。11 月 29 日的改动已在 12 月 12 日分批提交并推送（`git push origin master:main`）。以后每次推送前问作者。
+- 远端 `https://github.com/ForCadia/GenaiForgames.git`，本地分支 `master` 跟踪 `origin/main`。**仓库是公开的**。11 月 29 日和 12 月 12 日的改动都已在 12 月 12 日提交并推送（`git push origin master:main`）。以后每次推送前问作者。
 - 唯一没提交的是 `marketing/rep4/media/EverFront_20s_Clip.mp4`：从 5 MB 变成了 55 MB，超过 GitHub 的 50 MB 警告线。等作者决定要不要高清版进仓库；不要就 `git restore` 它，会丢掉高清版，先另存一份。
 - `/build/` 整个忽略，安装包不进仓库。
 - 用明确路径 `git add`，不用 `git add -A`。这台机器会提示 CRLF 转 LF，正常。
@@ -406,4 +411,4 @@ Web 导出用的是 `tmp/web-templates/` 里的模板。`tmp/` 不在仓库里�
 | 10-30 ~ 11-01 | Lab C：美术、音效、三关、无尽、三个 Boss、构筑树、中英文 |
 | 11-12 ~ 11-15 | Rep 4：商店页、宣传素材，默认英文，撤掉 Lab B 入口 |
 | 11-29 | 第四、五关，八种新敌人，两个新 Boss，四套背景，上层轨道，新爆炸，新音效和音乐，新手教程，辅助功能常驻，Web 优化，期末作业 |
-| 12-12 | 本交接文档；重新跑全部测试和几项专项检查 |
+| 12-12 | 本交接文档；重新跑全部测试和几项专项检查；推送到 GitHub；修构筑树在网页版的缺字和回盾数字、爆炸跟着轨道走，音乐改回只用原曲，更新发布说明；加 Creed Workshop 开场 logo 和图标 |

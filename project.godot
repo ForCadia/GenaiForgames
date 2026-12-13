@@ -11,10 +11,14 @@ config_version=5
 [application]
 
 config/name="EverFront"
-run/main_scene="res://main.tscn"
+run/main_scene="res://ui/logo_intro.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/max_fps=60
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+config/icon.web="res://icon_web.png"
+config/windows_native_icon="res://icon.ico"
 
 [audio]
 
